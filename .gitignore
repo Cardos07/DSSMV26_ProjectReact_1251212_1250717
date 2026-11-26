@@ -40,3 +40,14 @@ android/local.properties
 ios/Pods/
 ios/build/
 *.xcworkspace/xcuserdata/
+
+# Extra do template do React Native
+build/
+.gradle
+.cxx/
+.kotlin/
+local.properties
+*.jsbundle
+xcuserdata
+**/.xcode.env.local
+/vendor/bundle/
