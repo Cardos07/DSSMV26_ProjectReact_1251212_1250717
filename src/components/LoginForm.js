@@ -1,5 +1,7 @@
-import { useState } from 'react';
-import { View, TextInput, Button } from 'react-native';
+import { useState, useContext } from 'react';
+import { View, Text, TextInput, Button, ActivityIndicator } from 'react-native';
+import AppContext from '../context/AppContext';
+import { loginStarted, loginFailure, fetchLogin } from '../context/LoginActions';
 
 // Parte do login que funciona: caixas, botão e o código.
 // Guarda-se na variável LoginForm uma função (o componente).
@@ -17,17 +19,45 @@ const LoginForm = () => {
   // Cada letra escrita chama o setPassword, há render e aparece mais uma bola no campo.
   const [password, setPassword] = useState('');
 
+  // useContext vai buscar à store (AppProvider) o estado global e o dispatch.
+  // loading -> true enquanto se espera pelo Firebase; error -> mensagem a mostrar (ou null).
+  const { state, dispatch } = useContext(AppContext);
+  const { loading, error } = state.login;
+
   // Função chamada quando se carrega em Entrar.
   const entrar = () => {
-    // aqui vai o pedido ao Firebase (vem depois)
+    // Mesmas regras da app Android: número com 7 dígitos e password entre 1 e 10 caracteres.
+    if (!/^\d{7}$/.test(numero.trim())) {
+      dispatch(loginFailure('O número de estudante deve ter exatamente 7 dígitos.'));
+      return;
+    }
+    if (password.length === 0) {
+      dispatch(loginFailure('Introduz a password.'));
+      return;
+    }
+    if (password.length > 10) {
+      dispatch(loginFailure('A password não pode exceder 10 caracteres.'));
+      return;
+    }
+
+    // Avisa que o login começou (loading a true) e faz o pedido ao Firebase.
+    // Quando chegar a resposta, o fetchLogin faz dispatch do sucesso ou do erro.
+    dispatch(loginStarted());
+    fetchLogin(numero, password, dispatch);
   };
 
   // Devolve o que aparece no ecrã. O React chama esta função e desenha o que ela devolve.
   return (
     <View>
       {/* Caixa para o número de aluno.
-          onChangeText: chama o setNumero sempre que o texto muda. */}
-      <TextInput placeholder="Número de aluno" onChangeText={setNumero} />
+          onChangeText: chama o setNumero sempre que o texto muda.
+          editable={!loading}: enquanto está a carregar, não deixa escrever. */}
+      <TextInput
+        placeholder="Número de aluno"
+        keyboardType="number-pad"
+        editable={!loading}
+        onChangeText={setNumero}
+      />
 
       {/* secureTextEntry: mostra bolas em vez das letras.
           onChangeText: opção da caixa que recebe uma função e a chama sempre que o texto muda.
@@ -36,12 +66,20 @@ const LoginForm = () => {
       <TextInput
         placeholder="Password"
         secureTextEntry={true}
+        editable={!loading}
         onChangeText={setPassword}
       />
 
+      {/* Se houver erro, mostra a mensagem a vermelho. */}
+      {error !== null && <Text style={{ color: 'red' }}>{error}</Text>}
+
       {/* title: texto do botão.
-          onPress: opção do botão que recebe uma função e a chama quando se carrega nele. */}
-      <Button title="Entrar" onPress={entrar} />
+          onPress: opção do botão que recebe uma função e a chama quando se carrega nele.
+          disabled={loading}: enquanto está a carregar, o botão não responde. */}
+      <Button title="Entrar" onPress={entrar} disabled={loading} />
+
+      {/* Rodinha de carregamento enquanto se espera pelo Firebase. */}
+      {loading && <ActivityIndicator />}
     </View>
   );
 };

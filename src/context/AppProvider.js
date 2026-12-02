@@ -6,6 +6,11 @@ import reducer from './Reducer';
 const initialState = {
   sessao: null,
   ecraAtual: 'login',
+  // Estado do pedido de login: loading (à espera do Firebase) e error (mensagem a mostrar).
+  login: {
+    loading: false,
+    error: null,
+  },
 };
 
 // Store da aplicação: guarda o estado com useReducer e partilha-o
