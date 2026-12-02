@@ -1,0 +1,12 @@
+// A chave vem do firebase.js, que fica só no computador (não vai para o GitHub).
+import { API_KEY } from './firebase';
+
+// export: deixa outros ficheiros usarem esta variável.
+// Fim do email: o login junta-o ao número de aluno (1250717 -> 1250717@alunos.example.com).
+export const EMAIL_DOMAIN = '@alunos.example.com';
+
+// Endereços na internet para onde a app manda pedidos.
+// O LOGIN é o endereço do Firebase com a chave colada no fim.
+export const ENDPOINTS = {
+  LOGIN: `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`,
+};
