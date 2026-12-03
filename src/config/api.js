@@ -7,6 +7,8 @@ export const EMAIL_DOMAIN = '@alunos.example.com';
 
 // Endereços na internet para onde a app manda pedidos.
 // O LOGIN é o endereço do Firebase com a chave colada no fim.
+// FIRESTORE é o início do endereço de todos os documentos da base de dados (projeto mapa-isep).
 export const ENDPOINTS = {
   LOGIN: `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`,
+  FIRESTORE: 'https://firestore.googleapis.com/v1/projects/mapa-isep/databases/(default)/documents',
 };
