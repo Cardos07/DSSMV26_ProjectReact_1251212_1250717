@@ -12,9 +12,11 @@ const MenuConta = () => {
 
   // Só precisa do dispatch, para mudar de ecrã ou terminar a sessão.
   const { dispatch } = useContext(AppContext);
+  console.log('MenuConta: render: aberto:' + aberto);
 
   // Fecha o menu e envia a ação escolhida ao reducer.
   const escolher = (acao) => {
+    console.log('MenuConta: escolheu ' + acao.type);
     setAberto(false);
     dispatch(acao);
   };

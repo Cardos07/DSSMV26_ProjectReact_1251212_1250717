@@ -5,6 +5,7 @@ import { CORES } from '../config/cores';
 // props.aula -> { disciplina, horaInicio, horaFim, sala } (vem do converterAula do AulasActions.js).
 const AulaItem = (props) => {
   const { aula } = props;
+  console.log('AulaItem: render: ' + aula.disciplina);
   return (
     <View style={styles.cartao}>
       <View style={styles.horas}>
