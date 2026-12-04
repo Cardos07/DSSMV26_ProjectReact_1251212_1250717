@@ -3,6 +3,7 @@ import { View, Text, TextInput, Button, ActivityIndicator } from 'react-native';
 import AppContext from '../context/AppContext';
 import { loginStarted, loginFailure, fetchLogin } from '../context/LoginActions';
 
+// Componente: a parte do ecrã que a pessoa vê e usa (caixas e botão Entrar).
 // Parte do login que funciona: caixas, botão e o código.
 // Guarda-se na variável LoginForm uma função (o componente).
 // Em JavaScript, uma variável pode guardar um número, um texto ou uma função.
@@ -25,9 +26,18 @@ const LoginForm = () => {
   const { loading, error } = state.login;
 
   // Função chamada quando se carrega em Entrar.
+  // Cria uma função chamada entrar, com o código que corre ao carregar em Entrar.
+  // A ligação ao toque está no botão, em onPress={entrar}.
   const entrar = () => {
     // Mesmas regras da app Android: número com 7 dígitos e password entre 1 e 10 caracteres.
+    // Sem o ^ e o $, a regra só procurava 7 algarismos seguidos em qualquer parte do texto.
+    // Assim, 12345678 ou abc1234567 também passavam, porque têm 7 algarismos lá dentro.
+    // numero.trim(): o trim() tira os espaços do início e do fim do que foi escrito.
+    // Por exemplo, " 1250717 " fica "1250717".
+    // .test(...): aplica a regra /^\d{7}$/ ao número e devolve true se ele cumprir a regra
+    // ou false se não cumprir.
     if (!/^\d{7}$/.test(numero.trim())) {
+      // dispatch(loginFailure('...')) entrega ao reducer o objeto que o loginFailure criou.
       dispatch(loginFailure('O número de estudante deve ter exatamente 7 dígitos.'));
       return;
     }
@@ -40,9 +50,12 @@ const LoginForm = () => {
       return;
     }
 
+    // Mandar a action chama-se fazer dispatch.
     // Avisa que o login começou (loading a true) e faz o pedido ao Firebase.
     // Quando chegar a resposta, o fetchLogin faz dispatch do sucesso ou do erro.
     dispatch(loginStarted());
+    // Fluxo 1: ao carregar em Entrar, o componente entrega o número e a password ao fetchLogin,
+    // que está no ficheiro das actions.
     fetchLogin(numero, password, dispatch);
   };
 
@@ -70,11 +83,13 @@ const LoginForm = () => {
         onChangeText={setPassword}
       />
 
-      {/* Se houver erro, mostra a mensagem a vermelho. */}
+      {/* Fluxo 6: o ecrã mostra a mensagem que o reducer guardou no estado.
+          Se houver erro, mostra a mensagem a vermelho. */}
       {error !== null && <Text style={{ color: 'red' }}>{error}</Text>}
 
       {/* title: texto do botão.
           onPress: opção do botão que recebe uma função e a chama quando se carrega nele.
+          onPress={entrar}: o botão chama a função entrar quando alguém lhe toca.
           disabled={loading}: enquanto está a carregar, o botão não responde. */}
       <Button title="Entrar" onPress={entrar} disabled={loading} />
 

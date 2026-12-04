@@ -1,6 +1,7 @@
 import { LOGIN, LOGOUT, MUDAR_ECRA } from './Actions';
 import { LOGIN_STARTED, LOGIN_FAILURE } from './LoginActions';
 
+// Quem recebe a action e decide como o estado muda é o reducer.
 // Recebe o estado atual e a ação e devolve um estado NOVO (nunca altera o antigo).
 const reducer = (state, action) => {
   console.log('reducer: ' + action.type);
@@ -11,6 +12,7 @@ const reducer = (state, action) => {
         ...state,
         login: { loading: true, error: null },
       };
+    // Fluxo 5: o reducer recebe a action de falha e guarda a mensagem no estado.
     // Pedido de login falhou: loading a false e guarda a mensagem de erro.
     case LOGIN_FAILURE:
       return {

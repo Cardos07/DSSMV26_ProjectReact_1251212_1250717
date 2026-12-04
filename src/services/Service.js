@@ -1,3 +1,4 @@
+// Fluxo 3: manda o pedido ao Firebase e devolve a resposta ao fetchLogin.
 // Faz um pedido HTTP (igual ao Service do professor no TP13).
 // url -> endereço para onde vai o pedido.
 // request -> método (GET, POST...), cabeçalhos e corpo do pedido.
@@ -10,7 +11,10 @@ export function makeHTTPRequest(url, request, success, failure) {
       // (ex.: INVALID_LOGIN_CREDENTIALS). Lê-se o corpo para ir buscar esse código.
       return res.json().then(body => {
         if (!res.ok) {
-          const codigo = body.error && body.error.message ? body.error.message : 'HTTP_' + res.status;
+          let codigo = 'HTTP_' + res.status;
+          if (body.error && body.error.message) {
+            codigo = body.error.message;
+          }
           throw new Error(codigo);
         }
         return body;
@@ -18,5 +22,11 @@ export function makeHTTPRequest(url, request, success, failure) {
     })
     .then(body => success(body))
     // Sem Internet o fetch falha antes de haver resposta: aparece como NETWORK_ERROR.
-    .catch(err => failure(err.message === 'Network request failed' ? 'NETWORK_ERROR' : err.message));
+    .catch(err => {
+      if (err.message === 'Network request failed') {
+        failure('NETWORK_ERROR');
+      } else {
+        failure(err.message);
+      }
+    });
 }
