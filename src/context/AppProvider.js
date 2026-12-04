@@ -12,6 +12,12 @@ const initialState = {
     loading: false,
     error: null,
   },
+  // Aulas de hoje (ecrã Início): loading, error e data (a lista de aulas), como no T13.
+  aulas: {
+    loading: false,
+    error: null,
+    data: [],
+  },
 };
 
 // Store da aplicação: guarda o estado com useReducer e partilha-o

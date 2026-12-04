@@ -1,5 +1,6 @@
 import { LOGIN, LOGOUT, MUDAR_ECRA } from './Actions';
 import { LOGIN_STARTED, LOGIN_FAILURE } from './LoginActions';
+import { FETCH_AULAS_STARTED, FETCH_AULAS_SUCCESS, FETCH_AULAS_FAILURE } from './AulasActions';
 
 // Quem recebe a action e decide como o estado muda é o reducer.
 // Recebe o estado atual e a ação e devolve um estado NOVO (nunca altera o antigo).
@@ -32,6 +33,24 @@ const reducer = (state, action) => {
         ...state,
         sessao: null,
         ecraAtual: 'login',
+      };
+    // Pedido das aulas enviado: loading a true (aparece a rodinha) e apaga o erro antigo.
+    case FETCH_AULAS_STARTED:
+      return {
+        ...state,
+        aulas: { loading: true, error: null, data: [] },
+      };
+    // As aulas chegaram: guarda a lista em data.
+    case FETCH_AULAS_SUCCESS:
+      return {
+        ...state,
+        aulas: { loading: false, error: null, data: [...action.payload.data] },
+      };
+    // O pedido falhou: guarda a mensagem de erro e a lista fica vazia.
+    case FETCH_AULAS_FAILURE:
+      return {
+        ...state,
+        aulas: { loading: false, error: action.payload.error, data: [] },
       };
     case MUDAR_ECRA:
       return {
