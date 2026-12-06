@@ -18,22 +18,16 @@ const initialState = {
     error: null,
     data: [],
   },
+  foto: {
+    loading: false,
+    error: null,
+    data : null,
+  },
 };
 
 
 const AppProvider = (props) => {
 
-
-  //O useReducer é uma função do React que serve para guardar dados 
-  // que mudam e voltar a desenhar o ecrã quando eles mudam.
-  //reducer -->para o React saber que função tem de chamar quando alguém pedir uma mudança.
-  //initialState --> para o React saber que valores os dados têm no início.
-  //na primeira vez os dados do state sao os do initialState
-  // Na primeira vez que o AppProvider é desenhado, o React pega no initialState e guarda-o
-  // como o state da store. A partir daí, é o React que fica com ele guardado.
-  //dispatch, a função que os ecrãs usam para pedir uma mudança.
-  //mas Quando alguém chama o dispatch, o React chama o reducer, 
-  // guarda o state novo que ele devolve e volta a desenhar a store e os ecrãs.
   const [state, dispatch] = useReducer(reducer, initialState);
   //
   //reducer é a funcao que muda o state

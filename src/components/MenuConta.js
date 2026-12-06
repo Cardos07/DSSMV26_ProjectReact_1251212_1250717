@@ -12,17 +12,17 @@ const MenuConta = () => {
   //const [valor, setValor] = useState(valorInicial);
   //setValor(novo)
   //O React guarda o valor novo no valor,
+  //usamos useState porque apenas o MenuConta precisa de saber se ta aberto ou nao
 
   const { dispatch } = useContext(AppContext);
-  //useContext(AppContext): vai buscar o que o Provider da store entrega ({ state, dispatch }).
-  //Guarda-se o dispatch porque é a maneira de enviar alterações.
-  //dispatch(action): manda a action ao reducer, que devolve o state novo alterado conforme a action que definimos, e o React volta a desenhar os ecrãs.
+  //Aqui nao recebemos state porque o MenuConta nao precisa de nada da store
   console.log('MenuConta: render: aberto:' + aberto);
 
   // Função chamada quando se toca numa opção do menu; recebe a action dessa opção.
   const escolher = (acao) => {
     // Ao escolher uma opção, vai-se para esse ecrã, por isso fecha-se o menu.
     console.log('MenuConta: escolheu ' + acao.type);
+
     setAberto(false);
     // Manda a action ao reducer (ex.: mudarEcra('perfil') → ecraAtual passa a 'perfil').
     dispatch(acao);
@@ -34,6 +34,7 @@ const MenuConta = () => {
       {/* Cada toque no botão troca o aberto: false -> true -> false ... */}
       <TouchableOpacity style={styles.botao} onPress={() => setAberto(!aberto)}>
         <Text style={styles.icone}>☰</Text>
+        {/* o botao Menu */}
       </TouchableOpacity>
 
       {/* Renderização condicional: o menu só aparece se aberto for true. */}

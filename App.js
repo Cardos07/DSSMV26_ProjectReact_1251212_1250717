@@ -5,6 +5,7 @@ import AppContext from './src/context/AppContext';
 import ScreenLogin from './src/screens/ScreenLogin';
 import ScreenInicio from './src/screens/ScreenInicio';
 import MenuConta from './src/components/MenuConta';
+import ScreenPerfil from './src/screens/ScreenPerfil';
 
 
 const Ecras = () => {
@@ -29,6 +30,10 @@ const Ecras = () => {
   // Depois do login, o reducer muda o ecraAtual para 'inicio': mostra as aulas de hoje.
   if (state.ecraAtual === 'inicio') {
     return <ScreenInicio />;
+  }
+
+  if(state.ecraAtual === 'perfil'){
+    return <ScreenPerfil/>;
   }
 
   // Os outros ecrãs ainda não existem: por agora fica o texto de teste.

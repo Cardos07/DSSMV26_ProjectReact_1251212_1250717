@@ -66,6 +66,7 @@ const ScreenInicio = () => {
           <Text style={styles.data}>{textoHoje}</Text>
         </View>
         <MenuConta />
+        {/* o screen inicio apresenta o screen Menu */}
       </View>
       {conteudo()}
     </View>
