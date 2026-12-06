@@ -14,6 +14,7 @@ const ScreenInicio = () => {
   // Vai buscar à store o estado global e o dispatch (como no UsersList do T13).
   const { state, dispatch } = useContext(AppContext);
   const { loading, error, data } = state.aulas;
+  console.log('ScreenInicio: render: loading:' + loading + ', aulas:' + data.length);
 
   // Avisa que o pedido começou e pede as aulas. O uid e o idToken vêm da sessão do login.
   const fetchData = () => {
@@ -25,6 +26,7 @@ const ScreenInicio = () => {
   // O ESLint queria o fetchData dentro do [], mas aqui queremos mesmo que corra só uma vez
   // (como no exemplo do professor), por isso desliga-se esse aviso só nesta linha.
   useEffect(() => {
+    console.log('ScreenInicio: useEffect: pede as aulas');
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

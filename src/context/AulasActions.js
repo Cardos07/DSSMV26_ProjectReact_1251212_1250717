@@ -11,6 +11,7 @@ export const FETCH_AULAS_FAILURE = 'FETCH_AULAS_FAILURE';
 //   2. POST :runQuery    -> pede as aulas dessa turma no dia de hoje.
 // uid -> quem é o aluno; idToken -> prova de que fez login; dispatch -> envia ações ao reducer.
 export function fetchAulas(uid, idToken, dispatch) {
+  console.log('fetchAulas: GET alunos/' + uid);
   // O Firestore só responde a quem mostra o idToken no cabeçalho Authorization.
   const request = {
     method: 'GET',
@@ -22,9 +23,13 @@ export function fetchAulas(uid, idToken, dispatch) {
   // O Firestore guarda cada campo dentro de um objeto com o tipo: { turmaId: { stringValue: 'TurmaB' } }.
   const success = (aluno) => {
     const turma = aluno.fields.turmaId.stringValue;
+    console.log('fetchAulas: resposta: turma ' + turma);
     pedirAulasDaTurma(turma, idToken, dispatch);
   };
-  const failure = (codigo) => dispatch(fetchAulasFailure(mensagemErro(codigo)));
+  const failure = (codigo) => {
+    console.log('fetchAulas: erro: ' + codigo);
+    dispatch(fetchAulasFailure(mensagemErro(codigo)));
+  };
 
   makeHTTPRequest(url, request, success, failure);
 }
@@ -37,6 +42,7 @@ function pedirAulasDaTurma(turma, idToken, dispatch) {
   if (diaSemana === 0) {
     diaSemana = 7;
   }
+  console.log('pedirAulasDaTurma: POST runQuery: turma ' + turma + ', dia ' + diaSemana);
 
   // Pesquisa do Firestore (structuredQuery): "turmaId igual a turma" E "diaSemana igual a hoje".
   const pesquisa = {
@@ -87,10 +93,13 @@ function pedirAulasDaTurma(turma, idToken, dispatch) {
     }
     // Ordena pela hora de início. As horas são texto "09:00", por isso compara-se texto.
     aulas.sort((a, b) => a.horaInicio.localeCompare(b.horaInicio));
-    console.log('fetchAulas: turma ' + turma + ', dia ' + diaSemana + ', ' + aulas.length + ' aulas');
+    console.log('pedirAulasDaTurma: resposta: ' + aulas.length + ' aulas');
     dispatch(fetchAulasSuccess(aulas));
   };
-  const failure = (codigo) => dispatch(fetchAulasFailure(mensagemErro(codigo)));
+  const failure = (codigo) => {
+    console.log('pedirAulasDaTurma: erro: ' + codigo);
+    dispatch(fetchAulasFailure(mensagemErro(codigo)));
+  };
 
   makeHTTPRequest(ENDPOINTS.FIRESTORE + ':runQuery', request, success, failure);
 }
@@ -110,6 +119,7 @@ function converterAula(documento) {
 
 // O pedido começou: o reducer põe loading a true.
 export function fetchAulasStarted() {
+  console.log('Action: fetchAulasStarted');
   return {
     type: FETCH_AULAS_STARTED,
   };
@@ -117,6 +127,7 @@ export function fetchAulasStarted() {
 
 // As aulas chegaram: o reducer guarda-as em data.
 export function fetchAulasSuccess(aulas) {
+  console.log('Action: fetchAulasSuccess');
   return {
     type: FETCH_AULAS_SUCCESS,
     payload: {
@@ -127,6 +138,7 @@ export function fetchAulasSuccess(aulas) {
 
 // O pedido falhou: o reducer guarda a mensagem de erro.
 export function fetchAulasFailure(message) {
+  console.log('Action: fetchAulasFailure');
   return {
     type: FETCH_AULAS_FAILURE,
     payload: {
