@@ -2,17 +2,10 @@ import { makeHTTPRequest } from '../services/Service';
 import { ENDPOINTS, EMAIL_DOMAIN } from '../config/api';
 import { login } from './Actions';
 
-// Tipos de ação do pedido de login (como o FETCH_USERS_... do professor no TP13).
-// O sucesso usa a ação LOGIN que já existe no Actions.js.
 export const LOGIN_STARTED = 'LOGIN_STARTED';
 export const LOGIN_FAILURE = 'LOGIN_FAILURE';
 
-// Faz o pedido de login ao Firebase e, quando chega a resposta, faz dispatch do resultado.
-// numero -> número de aluno; password -> password escrita; dispatch -> envia ações ao reducer.
 export function fetchLogin(numero, password, dispatch) {
-  // Fluxo 2: prepara-se o pedido com o email e a password
-  // (no TP13 o professor faz esta parte no componente).
-  // O Firebase entra com email: o número de aluno junta-se ao domínio (1250717 -> 1250717@...).
   const email = numero.trim() + EMAIL_DOMAIN;
 
   const request = {
@@ -22,16 +15,25 @@ export function fetchLogin(numero, password, dispatch) {
     body: JSON.stringify({ email: email, password: password, returnSecureToken: true }),
   };
 
-  // Função executada em caso de sucesso: guarda a sessão (e o reducer muda para o ecrã de início).
+  //quando o pedido de login corre bem
+  //o service chama esta função
   const success = (res) =>
+    // O dispatch manda a action que o login criou.
+    // O React chama o reducer com o state que tem guardado e com essa action,
+    // porque o dispatch foi criado no useReducer (AppProvider.js), ligado ao reducer e ao state.
     dispatch(
       login({
+        //login() cria uma action com o tipo login e os dados
+        //que a firebase devolveu
+        //o dispatch manda essa action ao reducer
         uid: res.localId,
         idToken: res.idToken,
         refreshToken: res.refreshToken,
         numero: numero.trim(),
       }),
     );
+
+  
   // Fluxo 4: a resposta do Firebase volta aqui. Em caso de falha, transforma-se numa action
   // de falha e faz-se dispatch dela.
   // Função executada em caso de falha: guarda a mensagem de erro para aparecer no ecrã.

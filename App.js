@@ -6,14 +6,23 @@ import ScreenLogin from './src/screens/ScreenLogin';
 import ScreenInicio from './src/screens/ScreenInicio';
 import MenuConta from './src/components/MenuConta';
 
-// Escolhe o ecrã a mostrar a partir do ecraAtual guardado no estado global.
-// Os ecrãs reais (Login, Inicio, Amigos, ...) vão para src/screens/.
+
 const Ecras = () => {
+  // O Ecras usa o useContext para ler o state que está no AppContext.
+  // Quando um ecrã faz dispatch, o React chama o reducer, que devolve o state novo.
+  // O React guarda-o e, porque o state mudou, volta a correr os componentes que usam
+  // o useContext do AppContext, incluindo o Ecras, que lê o ecraAtual novo e mostra o ecrã certo.
   const { state } = useContext(AppContext);
+  //AppContext um objeto do React que serve para levar dados
+  //de um componente para os componentes que estão dentro dele
+  //o useContext procura o Provider do AppContext, uma vez que foi esse o Context que 
+  //definimos
+  //devolve oque ta dentro do value, mas so aproveitamos o state
+  //uma vez que definimos isso nos parenteses
   console.log('Ecras: render: ' + state.ecraAtual);
 
-  // Se o ecrã atual for 'login' (é assim que a app começa), mostra o ecrã de login.
   if (state.ecraAtual === 'login') {
+    //Sempre que o state muda, o React volta a correr o Ecras.
     return <ScreenLogin />;
   }
 
@@ -36,10 +45,22 @@ const Ecras = () => {
 };
 
 const App = () => {
+  //definimos a funcao App
+  //() metemos aqui dentro oque a função recebe
+  //o index.js registou o App como o componente com que a app arranca
+  //um componente é uma funcao que devolve aquilo que aparece no ecra
   return (
+    //a app precisa de guardar dados que os varios ecras usam
+    //O AppProvider é o componente que guarda esses dados num só sítio.
+    //Os ecrãs que ficam dentro dele podem ler esses dados e pedir para os mudar.
+    //estar dentro de appProvider(store) só dá acesso
     <AppProvider>
       <Ecras />
     </AppProvider>
+    //para por um componente no ecra
+    //escreve-se o nome dele entre < />
+    //a app devolveu ecras logo o React desenha os Ecras
+    //mas primeiro desenha o AppProvider
   );
 };
 

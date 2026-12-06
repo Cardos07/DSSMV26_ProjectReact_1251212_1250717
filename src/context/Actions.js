@@ -1,16 +1,17 @@
-// Tipos de ação
 export const LOGIN = 'LOGIN';
 export const LOGOUT = 'LOGOUT';
 export const MUDAR_ECRA = 'MUDAR_ECRA';
 
-// Action creators: só descrevem o que aconteceu, não mudam o estado.
 
-// sessao: { uid, idToken, numero }
 export const login = (sessao) => {
+  //o login cria a action
+  //devolve um objeto --> a action
   console.log('Action: login');
   return {
     type: LOGIN,
+    //diz o tipo
     payload: {
+      //leva os dados
       sessao: sessao,
     },
   };
