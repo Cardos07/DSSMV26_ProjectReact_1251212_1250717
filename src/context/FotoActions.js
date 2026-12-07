@@ -21,6 +21,10 @@ export function fetchFoto(uid, idToken, dispatch){
     //Quando a Firebase responde, o makeHTTPRequest chama o success (correu bem) ou o failure (correu mal).
     //resposta -> o que a Firebase devolve: os dados do aluno (a foto vem lá dentro).
     const success = (resposta) => {
+        if (!resposta.fields.fotoBase64) {
+            dispatch(fetchFotoFailure('O aluno ainda não tem foto.'));
+            return;
+        }
         const foto = resposta.fields.fotoBase64.stringValue;
         dispatch(fetchFotoSuccess(foto));
         //manda ao reducer que muda o estado para o React Voltar a pintar
@@ -62,4 +66,36 @@ export function fetchFotoFailure(message){
             error : message,
         }
     }
+}
+
+
+
+export function enviarFoto(uid, idToken, foto, dispatch){
+    const request = {
+        method: 'PATCH',
+        headers: { Authorization: 'Bearer ' + idToken ,'Content-Type': 'application/json'},
+        // Regra do Firestore: os campos vão dentro de "fields" e cada valor vai dentro do seu tipo
+        // (stringValue para texto, integerValue para números...). A foto é texto base64, por isso stringValue.
+        // JSON.stringify transforma o objeto em texto, porque o pedido só leva texto no body.
+        body: JSON.stringify({ fields: { fotoBase64: { stringValue: foto } } })
+    };
+
+    const url = ENDPOINTS.FIRESTORE + '/alunos/' + uid + '?updateMask.fieldPaths=fotoBase64';
+
+    const success = (resposta) => {
+        //para se passar ao makeHttpRequest
+        dispatch(fetchFotoSuccess(foto));
+
+    }
+
+    // erro -> código que a Firebase mandou (ex.: PERMISSION_DENIED, NETWORK_ERROR).
+    // O código vai para a consola, para quem programa; o aluno vê uma frase que percebe.
+    const failure = (erro) => {
+        console.log('enviarFoto: erro: ' + erro);
+        dispatch(fetchFotoFailure('Não foi possível mudar a foto.'));
+    }
+
+    makeHTTPRequest(url, request, success, failure);
+
+
 }
