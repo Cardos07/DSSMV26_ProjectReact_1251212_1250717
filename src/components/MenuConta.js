@@ -68,12 +68,17 @@ const MenuConta = () => {
 };
 
 const styles = StyleSheet.create({
+  // Quadrado branco de 48, como o botão do menu da app Android.
   botao: {
-    padding: 8,
+    width: 48,
+    height: 48,
+    backgroundColor: CORES.branco,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   icone: {
-    fontSize: 26,
-    color: CORES.principal,
+    fontSize: 24,
+    color: CORES.texto,
   },
   // position: 'absolute' -> o menu fica POR CIMA do resto do ecrã, colado por baixo do botão.
   // elevation: sombra no Android (e faz o menu ficar à frente da lista).

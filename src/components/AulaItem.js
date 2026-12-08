@@ -21,15 +21,14 @@ const AulaItem = (props) => {
 };
 
 const styles = StyleSheet.create({
+  // Cada aula é uma linha dentro do cartão "As tuas aulas" do Início.
   // flexDirection: 'row' -> as horas e a informação ficam lado a lado (e não uma por baixo da outra).
+  // borderTopWidth: linha fina por cima de cada aula, para as separar umas das outras.
   cartao: {
     flexDirection: 'row',
-    backgroundColor: CORES.cartao,
-    borderColor: CORES.borda,
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: 12,
-    marginBottom: 10,
+    borderTopColor: CORES.borda,
+    borderTopWidth: 1,
+    paddingVertical: 12,
   },
   horas: {
     width: 60,

@@ -1,6 +1,7 @@
 import { useState, useContext } from 'react';
-import { View, Text, TextInput, Button, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import AppContext from '../context/AppContext';
+import { CORES } from '../config/cores';
 import { loginStarted, loginFailure, fetchLogin } from '../context/LoginActions';
 
 // Componente: a parte do ecrã que a pessoa vê e usa (caixas e botão Entrar).
@@ -24,11 +25,13 @@ const LoginForm = () => {
   // loading -> true enquanto se espera pelo Firebase; error -> mensagem a mostrar (ou null).
   const { state, dispatch } = useContext(AppContext);
   const { loading, error } = state.login;
+  console.log('LoginForm: render: loading:' + loading + ', erro:' + error);
 
   // Função chamada quando se carrega em Entrar.
   // Cria uma função chamada entrar, com o código que corre ao carregar em Entrar.
   // A ligação ao toque está no botão, em onPress={entrar}.
   const entrar = () => {
+    console.log('LoginForm: entrar: numero ' + numero);
     // Mesmas regras da app Android: número com 7 dígitos e password entre 1 e 10 caracteres.
     // Sem o ^ e o $, a regra só procurava 7 algarismos seguidos em qualquer parte do texto.
     // Assim, 12345678 ou abc1234567 também passavam, porque têm 7 algarismos lá dentro.
@@ -62,42 +65,107 @@ const LoginForm = () => {
   // Devolve o que aparece no ecrã. O React chama esta função e desenha o que ela devolve.
   return (
     <View>
+      {/* Título e texto do cartão, como no activity_login.xml do Android. */}
+      <Text style={styles.titulo}>Bem-vindo de volta.</Text>
+      <Text style={styles.intro}>Entra com a tua conta de estudante.</Text>
+
+      <Text style={styles.rotulo}>Número de estudante</Text>
       {/* Caixa para o número de aluno.
           onChangeText: chama o setNumero sempre que o texto muda.
-          editable={!loading}: enquanto está a carregar, não deixa escrever. */}
+          editable={!loading}: enquanto está a carregar, não deixa escrever.
+          maxLength: não deixa escrever mais do que 7 algarismos (como no Android). */}
       <TextInput
-        placeholder="Número de aluno"
+        style={styles.caixa}
+        placeholder="Número de 7 dígitos"
+        placeholderTextColor={CORES.texto}
         keyboardType="number-pad"
+        maxLength={7}
         editable={!loading}
         onChangeText={setNumero}
       />
 
+      <Text style={styles.rotulo}>Password</Text>
       {/* secureTextEntry: mostra bolas em vez das letras.
           onChangeText: opção da caixa que recebe uma função e a chama sempre que o texto muda.
           Aqui chama o setPassword com o texto novo, que muda a password,
           o que faz o React redesenhar o ecrã. */}
       <TextInput
-        placeholder="Password"
+        style={styles.caixa}
+        placeholder="A tua password"
+        placeholderTextColor={CORES.texto}
         secureTextEntry={true}
+        maxLength={10}
         editable={!loading}
         onChangeText={setPassword}
       />
 
-      {/* Fluxo 6: o ecrã mostra a mensagem que o reducer guardou no estado.
-          Se houver erro, mostra a mensagem a vermelho. */}
-      {error !== null && <Text style={{ color: 'red' }}>{error}</Text>}
-
-      {/* title: texto do botão.
-          onPress: opção do botão que recebe uma função e a chama quando se carrega nele.
+      {/* Botão Entrar vermelho. O <Button> do React Native não deixa mudar a cor nem os cantos,
+          por isso usa-se um TouchableOpacity (área que se pode tocar) com um Text lá dentro.
           onPress={entrar}: o botão chama a função entrar quando alguém lhe toca.
-          disabled={loading}: enquanto está a carregar, o botão não responde. */}
-      <Button title="Entrar" onPress={entrar} disabled={loading} />
+          disabled={loading}: enquanto está a carregar, o botão não responde.
+          Enquanto carrega, mostra a rodinha no lugar do texto "Entrar". */}
+      <TouchableOpacity style={styles.botao} onPress={entrar} disabled={loading}>
+        {loading ? <ActivityIndicator color={CORES.texto} /> : <Text style={styles.textoBotao}>Entrar</Text>}
+      </TouchableOpacity>
 
-      {/* Rodinha de carregamento enquanto se espera pelo Firebase. */}
-      {loading && <ActivityIndicator />}
+      {/* Fluxo 6: o ecrã mostra a mensagem que o reducer guardou no estado.
+          Se houver erro, mostra a mensagem numa caixa rosa (bg_campus_error.xml do Android). */}
+      {error !== null && <Text style={styles.erro}>{error}</Text>}
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  titulo: {
+    fontSize: 24,
+    fontWeight: '500',
+    color: CORES.texto,
+  },
+  intro: {
+    marginTop: 6,
+    fontSize: 15,
+    color: CORES.texto,
+  },
+  rotulo: {
+    marginTop: 20,
+    fontSize: 14,
+    fontWeight: '500',
+    color: CORES.texto,
+  },
+  // Caixa de texto com fundo claro e cantos de 14, como o bg_campus_input.xml.
+  caixa: {
+    marginTop: 8,
+    minHeight: 56,
+    padding: 16,
+    fontSize: 16,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: CORES.branco,
+    backgroundColor: CORES.fundo,
+    color: CORES.texto,
+  },
+  // Botão vermelho com cantos de 16, como o btnLogin do Android.
+  botao: {
+    marginTop: 24,
+    minHeight: 56,
+    borderRadius: 16,
+    backgroundColor: CORES.vermelho,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  textoBotao: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: CORES.texto,
+  },
+  erro: {
+    marginTop: 12,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: CORES.fundoErro,
+    color: CORES.texto,
+  },
+});
 
 // export default: deixa outros ficheiros usarem o LoginForm.
 export default LoginForm;

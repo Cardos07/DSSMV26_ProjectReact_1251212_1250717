@@ -7,6 +7,7 @@ export const LOGIN_FAILURE = 'LOGIN_FAILURE';
 
 export function fetchLogin(numero, password, dispatch) {
   const email = numero.trim() + EMAIL_DOMAIN;
+  console.log('fetchLogin: POST signInWithPassword: ' + email);
 
   const request = {
     method: 'POST',
@@ -17,7 +18,8 @@ export function fetchLogin(numero, password, dispatch) {
 
   //quando o pedido de login corre bem
   //o service chama esta função
-  const success = (res) =>
+  const success = (res) => {
+    console.log('fetchLogin: resposta: login com sucesso, uid ' + res.localId);
     // O dispatch manda a action que o login criou.
     // O React chama o reducer com o state que tem guardado e com essa action,
     // porque o dispatch foi criado no useReducer (AppProvider.js), ligado ao reducer e ao state.
@@ -32,12 +34,16 @@ export function fetchLogin(numero, password, dispatch) {
         numero: numero.trim(),
       }),
     );
+  };
 
   
   // Fluxo 4: a resposta do Firebase volta aqui. Em caso de falha, transforma-se numa action
   // de falha e faz-se dispatch dela.
   // Função executada em caso de falha: guarda a mensagem de erro para aparecer no ecrã.
-  const failure = (codigo) => dispatch(loginFailure(mensagemErro(codigo)));
+  const failure = (codigo) => {
+    console.log('fetchLogin: erro: ' + codigo);
+    dispatch(loginFailure(mensagemErro(codigo)));
+  };
 
   // Fluxo 3: o fetchLogin passa o pedido ao Service, que o manda ao Firebase.
   makeHTTPRequest(ENDPOINTS.LOGIN, request, success, failure);
@@ -46,6 +52,7 @@ export function fetchLogin(numero, password, dispatch) {
 // Action: quando acontece alguma coisa, manda-se um aviso a dizer o que aconteceu.
 // O login começou: o reducer põe loading a true (caixas e botão ficam bloqueados).
 export function loginStarted() {
+  console.log('Action: loginStarted');
   return {
     type: LOGIN_STARTED,
   };
@@ -55,6 +62,7 @@ export function loginStarted() {
 // Usa-se uma função para criar esse objeto, assim não é preciso escrevê-lo à mão de cada vez.
 // O login falhou: o reducer guarda a mensagem para aparecer no ecrã.
 export function loginFailure(message) {
+  console.log('Action: loginFailure: ' + message);
   return {
     type: LOGIN_FAILURE, // o que aconteceu
     payload: {

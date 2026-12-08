@@ -15,12 +15,14 @@ export function fetchFoto(uid, idToken, dispatch){
     };
 
     const url = ENDPOINTS.FIRESTORE + '/alunos/' + uid;
+    console.log('fetchFoto: GET alunos/' + uid);
 
     //Primeiro criam-se o success e o failure: ainda não correm, só ficam prontos.
     //No fim, o makeHTTPRequest recebe-os e envia o pedido.
     //Quando a Firebase responde, o makeHTTPRequest chama o success (correu bem) ou o failure (correu mal).
     //resposta -> o que a Firebase devolve: os dados do aluno (a foto vem lá dentro).
     const success = (resposta) => {
+        console.log('fetchFoto: resposta: tem foto:' + (resposta.fields.fotoBase64 !== undefined));
         if (!resposta.fields.fotoBase64) {
             dispatch(fetchFotoFailure('O aluno ainda não tem foto.'));
             return;
@@ -45,12 +47,14 @@ export function fetchFoto(uid, idToken, dispatch){
 }
 
 export function fetchFotoStarted() {
+  console.log('Action: fetchFotoStarted');
   return {
     type: FETCH_FOTO_STARTED,
   };
 }
 
 export function fetchFotoSuccess(foto){
+    console.log('Action: fetchFotoSuccess');
     return{
         type: FETCH_FOTO_SUCCESS,
         payload: {
@@ -60,6 +64,7 @@ export function fetchFotoSuccess(foto){
 }
 
 export function fetchFotoFailure(message){
+    console.log('Action: fetchFotoFailure: ' + message);
     return {
         type: FETCH_FOTO_FAILURE,
         payload : {
@@ -81,9 +86,11 @@ export function enviarFoto(uid, idToken, foto, dispatch){
     };
 
     const url = ENDPOINTS.FIRESTORE + '/alunos/' + uid + '?updateMask.fieldPaths=fotoBase64';
+    console.log('enviarFoto: PATCH alunos/' + uid);
 
     const success = (resposta) => {
         //para se passar ao makeHttpRequest
+        console.log('enviarFoto: resposta: foto guardada');
         dispatch(fetchFotoSuccess(foto));
 
     }

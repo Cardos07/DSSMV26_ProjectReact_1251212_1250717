@@ -1,5 +1,5 @@
 import { useContext, useEffect } from 'react';
-import { View, Text, ActivityIndicator, StatusBar, StyleSheet } from 'react-native';
+import { View, Text, Image, ActivityIndicator, ScrollView, StatusBar, StyleSheet } from 'react-native';
 import AppContext from '../context/AppContext';
 import { fetchAulas, fetchAulasStarted } from '../context/AulasActions';
 import AulaItem from '../components/AulaItem';
@@ -51,63 +51,195 @@ const ScreenInicio = () => {
           return data.map((aula) => <AulaItem key={aula.id} aula={aula} />);
         } else {
           // Não há aulas hoje.
-          return <Text style={styles.semAulas}>Não tens aulas hoje.</Text>;
+          return <Text style={styles.semAulas}>Não tens aulas marcadas para hoje.</Text>;
         }
       }
     }
   };
 
+  // Disposição igual à do activity_menu_principal.xml da app Android.
   return (
     <View style={styles.ecra}>
-      {/* Cabeçalho: título e data à esquerda, botão do menu à direita. */}
+      {/* Cabeçalho: ícone e "MAPA ISEP" à esquerda, botão do menu à direita.
+          Fica FORA do ScrollView para estar sempre visível e para o menu abrir por cima do resto. */}
       <View style={styles.cabecalho}>
-        <View>
-          <Text style={styles.titulo}>Aulas de hoje</Text>
-          <Text style={styles.data}>{textoHoje}</Text>
+        <View style={styles.marca}>
+          <Text style={styles.iconeMarca}>📍</Text>
+          <Text style={styles.textoMarca}>MAPA ISEP</Text>
         </View>
         <MenuConta />
         {/* o screen inicio apresenta o screen Menu */}
       </View>
-      {conteudo()}
+
+      {/* ScrollView: deixa deslizar o ecrã para baixo quando o conteúdo não cabe todo. */}
+      <ScrollView contentContainerStyle={styles.conteudo}>
+        <Text style={styles.sobreTitulo}>O TEU ESPAÇO</Text>
+        <Text style={styles.titulo}>O teu dia no ISEP.</Text>
+        <Text style={styles.texto}>Aulas, salas e caminhos. Tudo começa aqui.</Text>
+
+        {/* Caixa cinzenta grande (o "hero" do Android, bg_campus_hero.xml). */}
+        <View style={styles.caixaCinzenta}>
+          <Text style={styles.sobreTituloBranco}>EXPLORA O CAMPUS</Text>
+          <Text style={styles.tituloBranco}>Encontra o teu{'\n'}próximo destino.</Text>
+          {/* Mapinha do campus (o illustration_campus.xml do Android, passado a imagem PNG).
+              require(...) vai buscar a imagem à pasta assets/images.
+              resizeMode="contain": a imagem cabe toda na caixa sem ser cortada. */}
+          <Image
+            style={styles.ilustracao}
+            source={require('../../assets/images/ilustracao_campus.png')}
+            resizeMode="contain"
+          />
+          <Text style={styles.textoBranco}>Um espaço para te orientares no ISEP.</Text>
+        </View>
+
+        <Text style={styles.subtitulo}>A tua agenda</Text>
+
+        {/* Cartão branco com as aulas de hoje (bg_campus_card.xml). */}
+        <View style={styles.cartao}>
+          <Text style={styles.iconeCartao}>🕒</Text>
+          <Text style={styles.tituloCartao}>As tuas aulas</Text>
+          <Text style={styles.data}>{textoHoje}</Text>
+          {conteudo()}
+        </View>
+      </ScrollView>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   // paddingTop: a app ocupa o ecrã todo, até por baixo da barra de estado (horas, bateria).
-  // StatusBar.currentHeight é a altura dessa barra: soma-se para o título não ficar por baixo dela.
+  // StatusBar.currentHeight é a altura dessa barra: soma-se para o cabeçalho não ficar por baixo dela.
   ecra: {
     flex: 1,
     backgroundColor: CORES.fundo,
-    padding: 16,
-    paddingTop: StatusBar.currentHeight + 16,
+    paddingTop: StatusBar.currentHeight,
   },
-  // flexDirection: 'row' -> título e botão lado a lado; space-between -> um em cada ponta.
-  // zIndex: o cabeçalho (e o menu que abre dele) fica à frente da lista de aulas.
+  // flexDirection: 'row' -> marca e botão lado a lado; space-between -> um em cada ponta.
+  // alignItems: 'center' -> ficam alinhados ao meio na vertical.
+  // zIndex: o cabeçalho (e o menu que abre dele) fica à frente do ScrollView.
   cabecalho: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    paddingTop: 20,
+    paddingBottom: 16,
     zIndex: 1,
   },
+  marca: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  // Quadrado branco com o pin, como o ImageView de 40dp do Android.
+  iconeMarca: {
+    width: 40,
+    height: 40,
+    backgroundColor: CORES.branco,
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    fontSize: 18,
+  },
+  // letterSpacing: espaço entre as letras (no Android era letterSpacing="0.14").
+  textoMarca: {
+    marginLeft: 12,
+    fontSize: 14,
+    fontWeight: '500',
+    letterSpacing: 2,
+    color: CORES.texto,
+  },
+  // contentContainerStyle: estilo do que está DENTRO do ScrollView.
+  conteudo: {
+    paddingHorizontal: 24,
+    paddingTop: 16,
+    paddingBottom: 24,
+  },
+  sobreTitulo: {
+    fontSize: 11,
+    fontWeight: '500',
+    letterSpacing: 2,
+    color: CORES.texto,
+  },
   titulo: {
+    marginTop: 10,
+    fontSize: 32,
+    fontWeight: '500',
+    color: CORES.texto,
+  },
+  texto: {
+    marginTop: 8,
+    fontSize: 15,
+    lineHeight: 22,
+    color: CORES.texto,
+  },
+  // Caixa cinzenta com cantos de 28, como o bg_campus_hero.xml.
+  caixaCinzenta: {
+    marginTop: 28,
+    padding: 24,
+    borderRadius: 28,
+    backgroundColor: CORES.cinzento,
+  },
+  sobreTituloBranco: {
+    fontSize: 11,
+    fontWeight: '500',
+    letterSpacing: 1.5,
+    color: CORES.branco,
+  },
+  tituloBranco: {
+    marginTop: 12,
+    fontSize: 27,
+    fontWeight: '500',
+    color: CORES.branco,
+  },
+  // width '100%' -> ocupa a largura da caixa; height 130 como no Android.
+  ilustracao: {
+    width: '100%',
+    height: 130,
+    marginTop: 16,
+  },
+  textoBranco: {
+    marginTop: 12,
+    fontSize: 13,
+    color: CORES.branco,
+  },
+  subtitulo: {
+    marginTop: 28,
+    fontSize: 20,
+    fontWeight: '500',
+    color: CORES.texto,
+  },
+  // Cartão branco com borda e cantos de 24, como o bg_campus_card.xml.
+  cartao: {
+    marginTop: 12,
+    padding: 20,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: CORES.borda,
+    backgroundColor: CORES.cartao,
+  },
+  iconeCartao: {
     fontSize: 24,
-    fontWeight: 'bold',
-    color: CORES.principal,
+  },
+  tituloCartao: {
+    marginTop: 14,
+    fontSize: 18,
+    fontWeight: '500',
+    color: CORES.texto,
   },
   data: {
+    marginTop: 2,
+    marginBottom: 8,
     color: CORES.texto,
-    marginBottom: 16,
   },
   erro: {
     backgroundColor: CORES.fundoErro,
     color: CORES.texto,
     padding: 12,
-    borderRadius: 8,
+    borderRadius: 12,
   },
   semAulas: {
+    marginTop: 6,
+    fontSize: 15,
     color: CORES.texto,
-    textAlign: 'center',
-    marginTop: 24,
   },
 });
 
