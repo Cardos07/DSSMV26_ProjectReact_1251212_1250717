@@ -23,6 +23,16 @@ const initialState = {
     error: null,
     data : null,
   },
+  // Lista de amigos (como as aulas) e mais dois campos para adicionar/remover:
+  // aviso -> mensagem do adicionar/remover (ex.: "Não existe um aluno com esse número.")
+  // alterando -> true enquanto se adiciona ou remove (o botão fica bloqueado).
+  amigos: {
+    loading: false,
+    error: null,
+    data: [],
+    aviso: null,
+    alterando: false,
+  },
 };
 
 

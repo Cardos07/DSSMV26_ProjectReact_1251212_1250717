@@ -5,7 +5,9 @@ import AppContext from './src/context/AppContext';
 import ScreenLogin from './src/screens/ScreenLogin';
 import ScreenInicio from './src/screens/ScreenInicio';
 import MenuConta from './src/components/MenuConta';
+import BarraNavegacao from './src/components/BarraNavegacao';
 import ScreenPerfil from './src/screens/ScreenPerfil';
+import ScreenAmigos from './src/screens/ScreenAmigos';
 
 
 const Ecras = () => {
@@ -36,15 +38,24 @@ const Ecras = () => {
     return <ScreenPerfil/>;
   }
 
+  // O menu ☰ manda mudarEcra('amigos'): mostra a lista de amigos.
+  if (state.ecraAtual === 'amigos') {
+    return <ScreenAmigos />;
+  }
+
   // Os outros ecrãs ainda não existem: por agora fica o texto de teste.
   // Tem o MenuConta para se poder voltar ao Início ou terminar sessão.
+  // Tem também a barra Início/Mapa no fundo (o ecrã do Mapa vai precisar dela).
   return (
-    <View style={styles.container}>
-      <View style={styles.menu}>
-        <MenuConta />
+    <View style={styles.ecra}>
+      <View style={styles.container}>
+        <View style={styles.menu}>
+          <MenuConta />
+        </View>
+        <Text style={styles.texto}>Mapa do ISEP</Text>
+        <Text>Ecrã atual: {state.ecraAtual}</Text>
       </View>
-      <Text style={styles.texto}>Mapa do ISEP</Text>
-      <Text>Ecrã atual: {state.ecraAtual}</Text>
+      <BarraNavegacao />
     </View>
   );
 };
@@ -70,6 +81,10 @@ const App = () => {
 };
 
 const styles = StyleSheet.create({
+  // Ecrã todo: em cima o conteúdo (flex: 1), em baixo a barra.
+  ecra: {
+    flex: 1,
+  },
   container: {
     flex: 1,
     alignItems: 'center',

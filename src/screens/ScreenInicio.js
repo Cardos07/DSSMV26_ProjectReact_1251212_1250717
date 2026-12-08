@@ -4,6 +4,7 @@ import AppContext from '../context/AppContext';
 import { fetchAulas, fetchAulasStarted } from '../context/AulasActions';
 import AulaItem from '../components/AulaItem';
 import MenuConta from '../components/MenuConta';
+import BarraNavegacao from '../components/BarraNavegacao';
 import { CORES } from '../config/cores';
 
 // Nomes dos dias pela ordem do getDay() do JavaScript (0 = domingo).
@@ -72,7 +73,8 @@ const ScreenInicio = () => {
       </View>
 
       {/* ScrollView: deixa deslizar o ecrã para baixo quando o conteúdo não cabe todo. */}
-      <ScrollView contentContainerStyle={styles.conteudo}>
+      {/* flex: 1 -> o ScrollView ocupa o espaço que sobra, empurrando a barra para o fundo. */}
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.conteudo}>
         <Text style={styles.sobreTitulo}>O TEU ESPAÇO</Text>
         <Text style={styles.titulo}>O teu dia no ISEP.</Text>
         <Text style={styles.texto}>Aulas, salas e caminhos. Tudo começa aqui.</Text>
@@ -102,6 +104,9 @@ const ScreenInicio = () => {
           {conteudo()}
         </View>
       </ScrollView>
+
+      {/* Barra de baixo com Início e Mapa (fica sempre no fundo do ecrã). */}
+      <BarraNavegacao />
     </View>
   );
 };
@@ -146,6 +151,9 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     letterSpacing: 2,
     color: CORES.texto,
+  },
+  scroll: {
+    flex: 1,
   },
   // contentContainerStyle: estilo do que está DENTRO do ScrollView.
   conteudo: {

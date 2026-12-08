@@ -2,6 +2,13 @@ import { LOGIN, LOGOUT, MUDAR_ECRA } from './Actions';
 import { LOGIN_STARTED, LOGIN_FAILURE } from './LoginActions';
 import { FETCH_AULAS_STARTED, FETCH_AULAS_SUCCESS, FETCH_AULAS_FAILURE } from './AulasActions';
 import { FETCH_FOTO_STARTED,  FETCH_FOTO_SUCCESS, FETCH_FOTO_FAILURE} from './FotoActions';
+import {
+  FETCH_AMIGOS_STARTED,
+  FETCH_AMIGOS_SUCCESS,
+  FETCH_AMIGOS_FAILURE,
+  ALTERAR_AMIGOS_STARTED,
+  ALTERAR_AMIGOS_FAILURE,
+} from './AmigosActions';
 //para saber comparar com o action.type
 
 const reducer = (state, action) => {
@@ -78,6 +85,40 @@ const reducer = (state, action) => {
         ...state,
         foto: {loading: false, error: action.payload.error , data: null},
       }
+
+    // Amigos: os três primeiros são iguais aos das aulas (ler a lista).
+    case FETCH_AMIGOS_STARTED:
+      return {
+        ...state,
+        amigos: { loading: true, error: null, data: [], aviso: null, alterando: false },
+      };
+
+    case FETCH_AMIGOS_SUCCESS:
+      return {
+        ...state,
+        amigos: { ...state.amigos, loading: false, error: null, data: [...action.payload.data] },
+      };
+
+    case FETCH_AMIGOS_FAILURE:
+      return {
+        ...state,
+        amigos: { ...state.amigos, loading: false, error: action.payload.error, data: [] },
+      };
+
+    // Começou a adicionar/remover: apaga o aviso antigo e bloqueia o botão.
+    // ...state.amigos -> copia o resto (a lista continua no ecrã).
+    case ALTERAR_AMIGOS_STARTED:
+      return {
+        ...state,
+        amigos: { ...state.amigos, aviso: null, alterando: true },
+      };
+
+    // Adicionar/remover correu mal: guarda o aviso e desbloqueia o botão; a lista fica igual.
+    case ALTERAR_AMIGOS_FAILURE:
+      return {
+        ...state,
+        amigos: { ...state.amigos, aviso: action.payload.aviso, alterando: false },
+      };
 
     default:
       return state;
