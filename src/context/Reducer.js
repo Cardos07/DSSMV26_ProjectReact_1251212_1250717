@@ -7,6 +7,7 @@ import {
   FETCH_AMIGOS_SUCCESS,
   FETCH_AMIGOS_FAILURE,
   ALTERAR_AMIGOS_STARTED,
+  ALTERAR_AMIGOS_SUCCESS,
   ALTERAR_AMIGOS_FAILURE,
 } from './AmigosActions';
 //para saber comparar com o action.type
@@ -90,7 +91,7 @@ const reducer = (state, action) => {
     case FETCH_AMIGOS_STARTED:
       return {
         ...state,
-        amigos: { loading: true, error: null, data: [], aviso: null, alterando: false },
+        amigos: { loading: true, error: null, data: [], aviso: null, mensagem: null, alterando: false },
       };
 
     case FETCH_AMIGOS_SUCCESS:
@@ -105,19 +106,26 @@ const reducer = (state, action) => {
         amigos: { ...state.amigos, loading: false, error: action.payload.error, data: [] },
       };
 
-    // Começou a adicionar/remover: apaga o aviso antigo e bloqueia o botão.
+    // Começou a adicionar/remover: apaga o aviso e a mensagem antigos e bloqueia o botão.
     // ...state.amigos -> copia o resto (a lista continua no ecrã).
     case ALTERAR_AMIGOS_STARTED:
       return {
         ...state,
-        amigos: { ...state.amigos, aviso: null, alterando: true },
+        amigos: { ...state.amigos, aviso: null, mensagem: null, alterando: true },
+      };
+
+    // Adicionar/remover correu bem: guarda a mensagem ("Amigo adicionado." / "Amigo removido.").
+    case ALTERAR_AMIGOS_SUCCESS:
+      return {
+        ...state,
+        amigos: { ...state.amigos, mensagem: action.payload.mensagem, alterando: false },
       };
 
     // Adicionar/remover correu mal: guarda o aviso e desbloqueia o botão; a lista fica igual.
     case ALTERAR_AMIGOS_FAILURE:
       return {
         ...state,
-        amigos: { ...state.amigos, aviso: action.payload.aviso, alterando: false },
+        amigos: { ...state.amigos, aviso: action.payload.aviso, mensagem: null, alterando: false },
       };
 
     default:

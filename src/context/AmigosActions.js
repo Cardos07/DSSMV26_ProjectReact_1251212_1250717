@@ -8,6 +8,7 @@ export const FETCH_AMIGOS_STARTED = 'FETCH_AMIGOS_STARTED';
 export const FETCH_AMIGOS_SUCCESS = 'FETCH_AMIGOS_SUCCESS';
 export const FETCH_AMIGOS_FAILURE = 'FETCH_AMIGOS_FAILURE';
 export const ALTERAR_AMIGOS_STARTED = 'ALTERAR_AMIGOS_STARTED';
+export const ALTERAR_AMIGOS_SUCCESS = 'ALTERAR_AMIGOS_SUCCESS';
 export const ALTERAR_AMIGOS_FAILURE = 'ALTERAR_AMIGOS_FAILURE';
 
 // Os amigos estão guardados no Firestore (igual à app Android):
@@ -131,9 +132,11 @@ function gravarAmizade(sessao, eu, amigo, dispatch) {
   };
 
   // Correu bem: volta a pedir a lista, para o amigo novo aparecer no ecrã.
+  // A mensagem vai depois do fetchAmigosStarted, porque esse limpa o estado dos amigos.
   const success = () => {
     console.log('gravarAmizade: resposta: amizade gravada');
     dispatch(fetchAmigosStarted());
+    dispatch(alterarAmigosSuccess('Amigo adicionado.'));
     fetchAmigos(sessao.uid, sessao.idToken, dispatch);
   };
 
@@ -167,6 +170,7 @@ export function removerAmigo(sessao, amigo, dispatch) {
   const success = () => {
     console.log('removerAmigo: resposta: amizade apagada');
     dispatch(fetchAmigosStarted());
+    dispatch(alterarAmigosSuccess('Amigo removido.'));
     fetchAmigos(sessao.uid, sessao.idToken, dispatch);
   };
 
@@ -248,6 +252,12 @@ export function fetchAmigosFailure(message) {
 export function alterarAmigosStarted() {
   console.log('Action: alterarAmigosStarted');
   return { type: ALTERAR_AMIGOS_STARTED };
+}
+
+// Adicionar ou remover correu bem: guarda a mensagem ("Amigo adicionado." / "Amigo removido.").
+export function alterarAmigosSuccess(message) {
+  console.log('Action: alterarAmigosSuccess: ' + message);
+  return { type: ALTERAR_AMIGOS_SUCCESS, payload: { mensagem: message } };
 }
 
 // Adicionar ou remover correu mal: guarda o aviso SEM apagar a lista de amigos.

@@ -27,7 +27,7 @@ import { CORES } from '../config/cores';
 const ScreenAmigos = () => {
   // Vai buscar à store o estado global e o dispatch (como no ScreenInicio).
   const { state, dispatch } = useContext(AppContext);
-  const { loading, error, data, aviso, alterando } = state.amigos;
+  const { loading, error, data, aviso, mensagem, alterando } = state.amigos;
 
   // Número escrito na caixa. Só este ecrã precisa dele, por isso fica num useState (como no LoginForm).
   const [numero, setNumero] = useState('');
@@ -133,6 +133,8 @@ const ScreenAmigos = () => {
 
           {/* Aviso do adicionar/remover, se houver (caixa rosa). */}
           {aviso !== null && <Text style={styles.erro}>{aviso}</Text>}
+          {/* Mensagem de sucesso, se houver (caixa verde). */}
+          {mensagem !== null && <Text style={styles.sucesso}>{mensagem}</Text>}
         </View>
 
         <View style={styles.lista}>{lista()}</View>
@@ -211,6 +213,14 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: CORES.fundoErro,
     color: CORES.texto,
+  },
+  // Igual à caixa do erro, mas com fundo verde claro e texto verde.
+  sucesso: {
+    marginTop: 12,
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: CORES.fundoSucesso,
+    color: CORES.principal,
   },
   lista: {
     marginTop: 24,
