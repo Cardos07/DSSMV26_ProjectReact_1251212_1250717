@@ -1,5 +1,6 @@
 import { useContext, useEffect } from 'react';
-import { View, Text, Image, ActivityIndicator, ScrollView, StatusBar, StyleSheet } from 'react-native';
+import { View, Text, Image, ScrollView, StyleSheet } from 'react-native';
+import Carregamento from '../components/Carregamento';
 import AppContext from '../context/AppContext';
 import { fetchAulas, fetchAulasStarted } from '../context/AulasActions';
 import AulaItem from '../components/AulaItem';
@@ -39,8 +40,8 @@ const ScreenInicio = () => {
   // Renderização condicional (como no T13): o que aparece depende do estado do pedido.
   const conteudo = () => {
     if (loading === true) {
-      // A carregar: rodinha.
-      return <ActivityIndicator size="large" color={CORES.principal} />;
+      // A carregar: texto "A carregar..." (como o NewsLoading da aula).
+      return <Carregamento />;
     } else {
       if (error !== null) {
         // Falhou: mensagem de erro.
@@ -113,11 +114,11 @@ const ScreenInicio = () => {
 
 const styles = StyleSheet.create({
   // paddingTop: a app ocupa o ecrã todo, até por baixo da barra de estado (horas, bateria).
-  // StatusBar.currentHeight é a altura dessa barra: soma-se para o cabeçalho não ficar por baixo dela.
+  // paddingTop: 40 deixa espaço para essa barra, para o cabeçalho não ficar por baixo dela.
   ecra: {
     flex: 1,
     backgroundColor: CORES.fundo,
-    paddingTop: StatusBar.currentHeight,
+    paddingTop: 40,
   },
   // flexDirection: 'row' -> marca e botão lado a lado; space-between -> um em cada ponta.
   // alignItems: 'center' -> ficam alinhados ao meio na vertical.

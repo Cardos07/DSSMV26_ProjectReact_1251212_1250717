@@ -1,5 +1,6 @@
 import AppContext from '../context/AppContext';
-import { View, Text, StatusBar, StyleSheet, ActivityIndicator, Image, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import Carregamento from '../components/Carregamento';
 import { launchImageLibrary } from 'react-native-image-picker';
 import MenuConta from '../components/MenuConta';
 import { useContext, useEffect } from 'react';
@@ -31,7 +32,7 @@ const ScreenPerfil = () => {
         }
         const foto = resultado.assets[0].base64;
         dispatch(fetchFotoStarted());
-        //mostra a rodinha enquanto a foto é enviada
+        //mostra "A carregar..." enquanto a foto é enviada
         enviarFoto(state.sessao.uid, state.sessao.idToken, foto, dispatch);
     }
 
@@ -60,10 +61,9 @@ const ScreenPerfil = () => {
 
             {/* Cartão branco com a foto, o botão e o número de aluno, tudo ao centro. */}
             <View style={styles.cartao}>
-                {/* Caixa da foto: mostra a rodinha enquanto a foto é buscada, depois a foto. */}
+                {/* Caixa da foto: mostra "A carregar..." enquanto a foto é buscada, depois a foto. */}
                 <View style={styles.fotoCaixa}>
-                    {state.foto.loading && <ActivityIndicator size="large" color={CORES.principal} />}
-                    {/* ActivityIndicator é a rodinha */}
+                    {state.foto.loading && <Carregamento />}
                     {/* A foto vem em texto base64; o "data:image/jpeg;base64," diz ao Image que é uma imagem. */}
                     {state.foto.data && <Image style={styles.foto} source={{ uri: 'data:image/jpeg;base64,' + state.foto.data }} />}
                     {state.foto.error && <Text style={styles.erroFoto}>{state.foto.error}</Text>}
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: CORES.fundo,
         padding: 24,
-        paddingTop: StatusBar.currentHeight + 24,
+        paddingTop: 64, // espaço para a barra de estado (horas, bateria) + margem
     },
     // justifyContent: 'flex-end' -> o botão do menu fica encostado à direita.
     cabecalho: {

@@ -1,8 +1,23 @@
 import { useState, useContext } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import AppContext from '../context/AppContext';
 import { CORES } from '../config/cores';
 import { loginStarted, loginFailure, fetchLogin } from '../context/LoginActions';
+
+// Devolve true se o texto tiver exatamente 7 caracteres e todos forem algarismos (0 a 9).
+// texto.length -> número de caracteres; texto[i] -> o caracter na posição i.
+// '0' <= c <= '9' compara caracteres: só os algarismos ficam entre '0' e '9'.
+function temSeteDigitos(texto) {
+  if (texto.length !== 7) {
+    return false;
+  }
+  for (let i = 0; i < texto.length; i++) {
+    if (texto[i] < '0' || texto[i] > '9') {
+      return false;
+    }
+  }
+  return true;
+}
 
 // Componente: a parte do ecrã que a pessoa vê e usa (caixas e botão Entrar).
 // Parte do login que funciona: caixas, botão e o código.
@@ -33,13 +48,9 @@ const LoginForm = () => {
   const entrar = () => {
     console.log('LoginForm: entrar: numero ' + numero);
     // Mesmas regras da app Android: número com 7 dígitos e password entre 1 e 10 caracteres.
-    // Sem o ^ e o $, a regra só procurava 7 algarismos seguidos em qualquer parte do texto.
-    // Assim, 12345678 ou abc1234567 também passavam, porque têm 7 algarismos lá dentro.
     // numero.trim(): o trim() tira os espaços do início e do fim do que foi escrito.
     // Por exemplo, " 1250717 " fica "1250717".
-    // .test(...): aplica a regra /^\d{7}$/ ao número e devolve true se ele cumprir a regra
-    // ou false se não cumprir.
-    if (!/^\d{7}$/.test(numero.trim())) {
+    if (!temSeteDigitos(numero.trim())) {
       // dispatch(loginFailure('...')) entrega ao reducer o objeto que o loginFailure criou.
       dispatch(loginFailure('O número de estudante deve ter exatamente 7 dígitos.'));
       return;
@@ -103,9 +114,9 @@ const LoginForm = () => {
           por isso usa-se um TouchableOpacity (área que se pode tocar) com um Text lá dentro.
           onPress={entrar}: o botão chama a função entrar quando alguém lhe toca.
           disabled={loading}: enquanto está a carregar, o botão não responde.
-          Enquanto carrega, mostra a rodinha no lugar do texto "Entrar". */}
+          Enquanto carrega, mostra "A entrar..." no lugar de "Entrar". */}
       <TouchableOpacity style={styles.botao} onPress={entrar} disabled={loading}>
-        {loading ? <ActivityIndicator color={CORES.texto} /> : <Text style={styles.textoBotao}>Entrar</Text>}
+        {loading ? <Text style={styles.textoBotao}>A entrar...</Text> : <Text style={styles.textoBotao}>Entrar</Text>}
       </TouchableOpacity>
 
       {/* Fluxo 6: o ecrã mostra a mensagem que o reducer guardou no estado.

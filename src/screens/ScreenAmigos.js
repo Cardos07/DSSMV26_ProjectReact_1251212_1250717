@@ -4,11 +4,10 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  ActivityIndicator,
   ScrollView,
-  StatusBar,
   StyleSheet,
 } from 'react-native';
+import Carregamento from '../components/Carregamento';
 import AppContext from '../context/AppContext';
 import {
   fetchAmigos,
@@ -21,6 +20,19 @@ import {
 import AmigoItem from '../components/AmigoItem';
 import MenuConta from '../components/MenuConta';
 import { CORES } from '../config/cores';
+
+// Devolve true se o texto tiver exatamente 7 caracteres e todos forem algarismos (igual ao do LoginForm).
+function temSeteDigitos(texto) {
+  if (texto.length !== 7) {
+    return false;
+  }
+  for (let i = 0; i < texto.length; i++) {
+    if (texto[i] < '0' || texto[i] > '9') {
+      return false;
+    }
+  }
+  return true;
+}
 
 // Ecrã Amigos: lista de amigos, adicionar (C) e remover (D).
 // Disposição igual à do activity_amigos.xml da app Android.
@@ -52,7 +64,7 @@ const ScreenAmigos = () => {
     console.log('ScreenAmigos: adicionar: ' + numeroLimpo);
 
     // Mesmas regras da app Android, verificadas antes de ir ao Firebase.
-    if (!/^\d{7}$/.test(numeroLimpo)) {
+    if (!temSeteDigitos(numeroLimpo)) {
       dispatch(alterarAmigosFailure('O número deve ter exatamente 7 dígitos.'));
       return;
     }
@@ -60,8 +72,8 @@ const ScreenAmigos = () => {
       dispatch(alterarAmigosFailure('Não podes adicionar-te a ti próprio.'));
       return;
     }
-    // .some(): devolve true se ALGUM amigo da lista tiver este número.
-    if (data.some((amigo) => amigo.numero === numeroLimpo)) {
+    // .filter(): fica só com os amigos que têm este número. Se a lista não ficar vazia, já é amigo.
+    if (data.filter((amigo) => amigo.numero === numeroLimpo).length > 0) {
       dispatch(alterarAmigosFailure('Este aluno já é teu amigo.'));
       return;
     }
@@ -81,7 +93,7 @@ const ScreenAmigos = () => {
   // Renderização condicional (como no T13): o que aparece depende do estado do pedido.
   const lista = () => {
     if (loading === true) {
-      return <ActivityIndicator size="large" color={CORES.principal} />;
+      return <Carregamento />;
     } else {
       if (error !== null) {
         return <Text style={styles.erro}>{error}</Text>;
@@ -125,7 +137,7 @@ const ScreenAmigos = () => {
           />
           <TouchableOpacity style={styles.botao} onPress={adicionar} disabled={alterando}>
             {alterando ? (
-              <ActivityIndicator color={CORES.branco} />
+              <Text style={styles.textoBotao}>A guardar...</Text>
             ) : (
               <Text style={styles.textoBotao}>Adicionar</Text>
             )}
@@ -147,7 +159,7 @@ const styles = StyleSheet.create({
   ecra: {
     flex: 1,
     backgroundColor: CORES.fundo,
-    paddingTop: StatusBar.currentHeight,
+    paddingTop: 40, // espaço para a barra de estado (horas, bateria)
   },
   // justifyContent: 'flex-end' -> o botão do menu fica encostado à direita.
   cabecalho: {

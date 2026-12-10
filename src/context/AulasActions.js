@@ -91,8 +91,9 @@ function pedirAulasDaTurma(turma, idToken, dispatch) {
         aulas.push(converterAula(resultado[i].document));
       }
     }
-    // Ordena pela hora de início. As horas são texto "09:00", por isso compara-se texto.
-    aulas.sort((a, b) => a.horaInicio.localeCompare(b.horaInicio));
+    // Ordena pela hora de início. As horas são texto "09:00", e "09:00" < "11:00" funciona com texto.
+    // O sort() pede um número: negativo -> a fica antes de b; positivo -> b fica antes de a.
+    aulas.sort((a, b) => (a.horaInicio < b.horaInicio ? -1 : 1));
     console.log('pedirAulasDaTurma: resposta: ' + aulas.length + ' aulas');
     dispatch(fetchAulasSuccess(aulas));
   };

@@ -1,4 +1,4 @@
-import { View, Text, Image, ScrollView, StatusBar, StyleSheet } from 'react-native';
+import { View, Text, Image, ScrollView, StyleSheet } from 'react-native';
 import LoginForm from '../components/LoginForm';
 import { CORES } from '../config/cores';
 
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     padding: 24,
-    paddingTop: StatusBar.currentHeight + 24,
+    paddingTop: 64, // espaço para a barra de estado (horas, bateria) + margem
   },
   // Cartão branco com borda e cantos de 24, como o bg_campus_card.xml.
   cartao: {

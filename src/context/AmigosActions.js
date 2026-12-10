@@ -1,5 +1,5 @@
 import { makeHTTPRequest } from '../services/Service';
-import { ENDPOINTS } from '../config/api';
+import { ENDPOINTS, CAMINHO_FIRESTORE } from '../config/api';
 
 // Tipos das actions dos amigos (o reducer compara o action.type com estes).
 // FETCH_AMIGOS_...   -> ler a lista de amigos (R do CRUD).
@@ -212,11 +212,8 @@ function converterAluno(documento) {
 
 // Caminho do documento da amizade, no formato que o :commit pede:
 // "projects/mapa-isep/databases/(default)/documents/alunos/{dono}/amigos/{amigo}".
-// O ENDPOINTS.FIRESTORE começa por "https://firestore.googleapis.com/v1/";
-// o indexOf('projects/') encontra onde começa a parte que interessa.
 function caminhoAmizade(uidDono, uidAmigo) {
-  const base = ENDPOINTS.FIRESTORE.substring(ENDPOINTS.FIRESTORE.indexOf('projects/'));
-  return base + '/alunos/' + uidDono + '/amigos/' + uidAmigo;
+  return CAMINHO_FIRESTORE + '/alunos/' + uidDono + '/amigos/' + uidAmigo;
 }
 
 // Documento a gravar na lista do dono: o caminho (name) e os campos do amigo.

@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { View, Text, StatusBar, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import AppProvider from './src/context/AppProvider';
 import AppContext from './src/context/AppContext';
 import ScreenLogin from './src/screens/ScreenLogin';
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   // Menu no canto superior direito (abaixo da barra de estado).
   menu: {
     position: 'absolute',
-    top: StatusBar.currentHeight + 16,
+    top: 56, // abaixo da barra de estado (horas, bateria)
     right: 16,
     zIndex: 1,
   },
