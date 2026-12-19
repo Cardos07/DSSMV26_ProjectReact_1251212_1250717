@@ -1,41 +1,7 @@
 import { useReducer } from 'react';
 import { Provider } from './AppContext';
 import reducer from './Reducer';
-
-
-const initialState = {
-  //Os valores com que a app arranca
-  //Diz como estão os dados quando a app abre:
-  sessao: null,
-  ecraAtual: 'login',
-  //ninguém tem sessão e o ecrã é o login.
-  login: {
-    loading: false,
-    error: null,
-  },
-  aulas: {
-    loading: false,
-    error: null,
-    data: [],
-  },
-  foto: {
-    loading: false,
-    error: null,
-    data : null,
-  },
-  // Lista de amigos (como as aulas) e mais três campos para adicionar/remover:
-  // aviso -> erro do adicionar/remover (ex.: "Não existe um aluno com esse número.")
-  // mensagem -> correu bem ("Amigo adicionado." ou "Amigo removido.")
-  // alterando -> true enquanto se adiciona ou remove (o botão fica bloqueado).
-  amigos: {
-    loading: false,
-    error: null,
-    data: [],
-    aviso: null,
-    mensagem: null,
-    alterando: false,
-  },
-};
+import initialState from './EstadoInicial';
 
 
 const AppProvider = (props) => {

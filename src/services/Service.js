@@ -9,7 +9,13 @@ export function makeHTTPRequest(url, request, success, failure) {
     .then(res => {
       // O Firebase, quando dá erro, manda o código do erro no corpo da resposta
       // (ex.: INVALID_LOGIN_CREDENTIALS). Lê-se o corpo para ir buscar esse código.
-      return res.json().then(body => {
+      // Lê-se como texto primeiro: algumas respostas (ex.: DELETE) vêm sem corpo,
+      // e o res.json() rebentava com texto vazio. Sem corpo, fica um objeto vazio.
+      return res.text().then(texto => {
+        let body = {};
+        if (texto) {
+          body = JSON.parse(texto);
+        }
         if (!res.ok) {
           let codigo = 'HTTP_' + res.status;
           if (body.error && body.error.message) {

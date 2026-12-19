@@ -1,121 +1,116 @@
 import { makeHTTPRequest } from '../services/Service';
 import { ENDPOINTS } from '../config/api';
+import { json2AlunoDTO, json2AulaDTO, json2DocumentosDaPesquisa, pesquisaAulas2Json } from '../handler/JsonHandler';
+import { alunoDTO2Aluno } from '../mappers/AlunoMapper';
+import { aulaDTO2Aula } from '../mappers/AulaMapper';
 
 // Tipos de ação do pedido das aulas de hoje (como o FETCH_USERS_... do professor no T13).
 export const FETCH_AULAS_STARTED = 'FETCH_AULAS_STARTED';
 export const FETCH_AULAS_SUCCESS = 'FETCH_AULAS_SUCCESS';
 export const FETCH_AULAS_FAILURE = 'FETCH_AULAS_FAILURE';
 
-// Vai buscar as aulas de hoje de um aluno. São dois pedidos seguidos:
+// Vai buscar as aulas de hoje do aluno com sessão iniciada e manda o resultado ao reducer.
+export function fetchAulas(uid, idToken, dispatch) {
+  const success = (aulas) => dispatch(fetchAulasSuccess(aulas));
+  const failure = (codigo) => dispatch(fetchAulasFailure(mensagemErro(codigo)));
+  pedirAulasDeHoje(uid, idToken, success, failure);
+}
+
+// Aulas de hoje de QUALQUER aluno (o próprio no Início, um amigo no "Ver horário").
+// São dois pedidos seguidos:
 //   1. GET alunos/{uid}  -> descobre a turma do aluno (ex.: "TurmaB");
 //   2. POST :runQuery    -> pede as aulas dessa turma no dia de hoje.
-// uid -> quem é o aluno; idToken -> prova de que fez login; dispatch -> envia ações ao reducer.
-export function fetchAulas(uid, idToken, dispatch) {
-  console.log('fetchAulas: GET alunos/' + uid);
+// success recebe a lista de Aula, já ordenada; failure recebe o código do erro.
+export function pedirAulasDeHoje(uid, idToken, success, failure) {
+  console.log('pedirAulasDeHoje: GET alunos/' + uid);
   // O Firestore só responde a quem mostra o idToken no cabeçalho Authorization.
   const request = {
     method: 'GET',
     headers: { Authorization: 'Bearer ' + idToken },
   };
-  const url = ENDPOINTS.FIRESTORE + '/alunos/' + uid;
 
-  // Sucesso do 1.º pedido: lê a turma e faz o 2.º pedido.
-  // O Firestore guarda cada campo dentro de um objeto com o tipo: { turmaId: { stringValue: 'TurmaB' } }.
-  const success = (aluno) => {
-    const turma = aluno.fields.turmaId.stringValue;
-    console.log('fetchAulas: resposta: turma ' + turma);
-    pedirAulasDaTurma(turma, idToken, dispatch);
+  // Sucesso do 1.º pedido: JSON -> DTO -> Aluno, lê a turma e faz o 2.º pedido.
+  const sucessoAluno = (resposta) => {
+    const aluno = alunoDTO2Aluno(json2AlunoDTO(resposta));
+    console.log('pedirAulasDeHoje: resposta: turma ' + aluno.turmaId);
+    if (!aluno.turmaId) {
+      // Aluno sem turma: não tem aulas.
+      success([]);
+      return;
+    }
+    pedirAulasDaTurma(aluno.turmaId, idToken, success, failure);
   };
-  const failure = (codigo) => {
-    console.log('fetchAulas: erro: ' + codigo);
-    dispatch(fetchAulasFailure(mensagemErro(codigo)));
+  const falhaAluno = (codigo) => {
+    console.log('pedirAulasDeHoje: erro: ' + codigo);
+    failure(codigo);
   };
 
-  makeHTTPRequest(url, request, success, failure);
+  makeHTTPRequest(ENDPOINTS.FIRESTORE + '/alunos/' + uid, request, sucessoAluno, falhaAluno);
+}
+
+// Dia de hoje no formato da base de dados: 1 = segunda ... 7 = domingo.
+// Em JavaScript, getDay() dá 0 = domingo, 1 = segunda ... 6 = sábado; por isso o 0 passa a 7.
+export function diaDaSemanaHoje() {
+  const dia = new Date().getDay();
+  if (dia === 0) {
+    return 7;
+  }
+  return dia;
 }
 
 // 2.º pedido: pesquisa na coleção aulas as que têm esta turma E o dia de hoje.
-function pedirAulasDaTurma(turma, idToken, dispatch) {
-  // Na base de dados: 1 = segunda ... 7 = domingo.
-  // Em JavaScript, getDay() dá 0 = domingo, 1 = segunda ... 6 = sábado; por isso o 0 passa a 7.
-  let diaSemana = new Date().getDay();
-  if (diaSemana === 0) {
-    diaSemana = 7;
-  }
+function pedirAulasDaTurma(turma, idToken, success, failure) {
+  const diaSemana = diaDaSemanaHoje();
   console.log('pedirAulasDaTurma: POST runQuery: turma ' + turma + ', dia ' + diaSemana);
 
-  // Pesquisa do Firestore (structuredQuery): "turmaId igual a turma" E "diaSemana igual a hoje".
-  const pesquisa = {
-    structuredQuery: {
-      from: [{ collectionId: 'aulas' }],
-      where: {
-        compositeFilter: {
-          op: 'AND',
-          filters: [
-            {
-              fieldFilter: {
-                field: { fieldPath: 'turmaId' },
-                op: 'EQUAL',
-                value: { stringValue: turma },
-              },
-            },
-            {
-              fieldFilter: {
-                field: { fieldPath: 'diaSemana' },
-                op: 'EQUAL',
-                value: { integerValue: String(diaSemana) },
-              },
-            },
-          ],
-        },
-      },
-    },
-  };
-
-  // runQuery é um POST: a pesquisa vai no corpo do pedido, em JSON.
+  // runQuery é um POST: a pesquisa vai no corpo do pedido, em JSON (feito pelo JsonHandler).
   const request = {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: 'Bearer ' + idToken,
     },
-    body: JSON.stringify(pesquisa),
+    body: pesquisaAulas2Json(turma, diaSemana),
   };
 
-  // A resposta é uma lista; cada elemento tem um "document" com os campos de uma aula.
-  const success = (resultado) => {
-    const aulas = [];
-    for (let i = 0; i < resultado.length; i++) {
-      // Se não houver aulas, o Firestore devolve um elemento sem "document": salta-se.
-      if (resultado[i].document) {
-        aulas.push(converterAula(resultado[i].document));
-      }
-    }
+  // Dados que chegam: JSON -> AulaDTO -> Aula, para cada documento da resposta.
+  const sucessoPesquisa = (resposta) => {
+    const aulas = json2DocumentosDaPesquisa(resposta).map((documento) => aulaDTO2Aula(json2AulaDTO(documento)));
     // Ordena pela hora de início. As horas são texto "09:00", e "09:00" < "11:00" funciona com texto.
     // O sort() pede um número: negativo -> a fica antes de b; positivo -> b fica antes de a.
     aulas.sort((a, b) => (a.horaInicio < b.horaInicio ? -1 : 1));
     console.log('pedirAulasDaTurma: resposta: ' + aulas.length + ' aulas');
-    dispatch(fetchAulasSuccess(aulas));
+    success(aulas);
   };
-  const failure = (codigo) => {
+  const falhaPesquisa = (codigo) => {
     console.log('pedirAulasDaTurma: erro: ' + codigo);
-    dispatch(fetchAulasFailure(mensagemErro(codigo)));
+    failure(codigo);
   };
 
-  makeHTTPRequest(ENDPOINTS.FIRESTORE + ':runQuery', request, success, failure);
+  makeHTTPRequest(ENDPOINTS.FIRESTORE + ':runQuery', request, sucessoPesquisa, falhaPesquisa);
 }
 
-// Transforma um documento do Firestore num objeto simples, mais fácil de usar no ecrã.
-// { fields: { nome: { stringValue: 'DSSMV' }, ... } } -> { disciplina: 'DSSMV', ... }
-function converterAula(documento) {
-  const campos = documento.fields;
-  return {
-    id: documento.name, // caminho do documento: é único, serve de key na lista
-    disciplina: campos.nome.stringValue,
-    horaInicio: campos.horaInicio.stringValue,
-    horaFim: campos.horaFim.stringValue,
-    sala: campos.salaId.stringValue,
-  };
+// Escolhe a aula a decorrer agora ou, se não houver, a próxima de hoje (null se já não há).
+// agora -> texto "HH:mm". As aulas vêm ordenadas pela hora de início.
+// Igual ao HorarioService.obterProximaAula da app Android.
+export function obterProximaAula(aulas, agora) {
+  for (let i = 0; i < aulas.length; i++) {
+    if (estaADecorrer(aulas[i], agora) || aulas[i].horaInicio >= agora) {
+      return aulas[i];
+    }
+  }
+  return null;
+}
+
+// true se a aula já começou e ainda não acabou.
+export function estaADecorrer(aula, agora) {
+  return aula.horaInicio <= agora && agora < aula.horaFim;
+}
+
+// Hora atual em texto "HH:mm" (padStart mete o zero à esquerda: 9 -> "09").
+export function horaAgora() {
+  const d = new Date();
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
 
 // O pedido começou: o reducer põe loading a true.

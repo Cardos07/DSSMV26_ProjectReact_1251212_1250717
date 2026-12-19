@@ -84,6 +84,14 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
+        // Chave do Google Maps: vem do android/local.properties (não vai para o GitHub),
+        // tal como na app Android. O AndroidManifest.xml usa-a em ${MAPS_API_KEY}.
+        def propriedades = new Properties()
+        def ficheiro = rootProject.file("local.properties")
+        if (ficheiro.exists()) {
+            ficheiro.withInputStream { propriedades.load(it) }
+        }
+        manifestPlaceholders = [MAPS_API_KEY: propriedades.getProperty("MAPS_API_KEY", "")]
     }
     signingConfigs {
         debug {

@@ -1,5 +1,9 @@
 import { makeHTTPRequest } from '../services/Service';
-import { ENDPOINTS, CAMINHO_FIRESTORE } from '../config/api';
+import { ENDPOINTS } from '../config/api';
+import { json2AlunoDTO, json2AmigoDTO, json2Documentos, json2DocumentosDaPesquisa, pesquisaAlunoPorNumero2Json, amigosDTO2Json, remocaoAmigosDTO2Json } from '../handler/JsonHandler';
+import { alunoDTO2Aluno } from '../mappers/AlunoMapper';
+import { amigoDTO2Amigo, aluno2Amigo, amigo2AmigoDTO } from '../mappers/AmigoMapper';
+import Amigo from '../model/Amigo';
 
 // Tipos das actions dos amigos (o reducer compara o action.type com estes).
 // FETCH_AMIGOS_...   -> ler a lista de amigos (R do CRUD).
@@ -25,13 +29,9 @@ export function fetchAmigos(uid, idToken, dispatch) {
   };
 
   const success = (resposta) => {
-    // Se o aluno ainda não tem amigos, o Firestore devolve {} (sem "documents").
-    let documentos = [];
-    if (resposta.documents) {
-      documentos = resposta.documents;
-    }
-    // .map(): transforma cada documento do Firestore num amigo simples.
-    const amigos = documentos.map(converterAmigo);
+    // Dados que chegam: JSON -> AmigoDTO -> Amigo, para cada documento.
+    // .map(): transforma cada documento do Firestore num Amigo.
+    const amigos = json2Documentos(resposta).map((documento) => amigoDTO2Amigo(json2AmigoDTO(documento)));
     console.log('fetchAmigos: resposta: ' + amigos.length + ' amigos');
     dispatch(fetchAmigosSuccess(amigos));
   };
@@ -58,8 +58,9 @@ export function adicionarAmigo(sessao, numero, dispatch) {
     headers: { Authorization: 'Bearer ' + sessao.idToken },
   };
 
+  // O próprio aluno também passa a Amigo: é assim que fica guardado na lista do outro.
   const success = (documento) => {
-    const eu = converterAluno(documento);
+    const eu = aluno2Amigo(alunoDTO2Aluno(json2AlunoDTO(documento)));
     console.log('adicionarAmigo: resposta: eu sou ' + eu.nome);
     procurarAluno(sessao, eu, numero, dispatch);
   };
@@ -75,34 +76,20 @@ export function adicionarAmigo(sessao, numero, dispatch) {
 // Passo 2 do adicionar: procura na coleção alunos o documento com este número.
 function procurarAluno(sessao, eu, numero, dispatch) {
   console.log('procurarAluno: POST runQuery: numero ' + numero);
-  const query = {
-    structuredQuery: {
-      from: [{ collectionId: 'alunos' }],
-      where: {
-        fieldFilter: {
-          field: { fieldPath: 'numero' },
-          op: 'EQUAL',
-          value: { stringValue: numero },
-        },
-      },
-      limit: 1, // cada número pertence a um só aluno
-    },
-  };
   const request = {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + sessao.idToken, 'Content-Type': 'application/json' },
-    body: JSON.stringify(query),
+    body: pesquisaAlunoPorNumero2Json(numero),
   };
 
   const success = (resultados) => {
-    // O runQuery devolve uma lista; só os elementos com "document" são resultados.
-    const encontrados = resultados.filter((r) => r.document);
+    const encontrados = json2DocumentosDaPesquisa(resultados);
     if (encontrados.length === 0) {
       console.log('procurarAluno: resposta: não existe');
       dispatch(alterarAmigosFailure('Não existe um aluno com esse número.'));
       return;
     }
-    const amigo = converterAluno(encontrados[0].document);
+    const amigo = aluno2Amigo(alunoDTO2Aluno(json2AlunoDTO(encontrados[0])));
     console.log('procurarAluno: resposta: encontrou ' + amigo.nome);
     gravarAmizade(sessao, eu, amigo, dispatch);
   };
@@ -119,16 +106,15 @@ function procurarAluno(sessao, eu, numero, dispatch) {
 // O :commit faz várias escritas de uma vez (ou ficam todas feitas ou nenhuma).
 function gravarAmizade(sessao, eu, amigo, dispatch) {
   console.log('gravarAmizade: POST commit: ' + eu.uid + ' <-> ' + amigo.uid);
-  const escritas = {
-    writes: [
-      { update: documentoAmigo(eu.uid, amigo) },
-      { update: documentoAmigo(amigo.uid, eu) },
-    ],
-  };
+  // Dados que saem: Amigo -> AmigoDTO -> JSON.
+  // O amigo fica na lista do aluno e o aluno fica na lista do amigo.
   const request = {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + sessao.idToken, 'Content-Type': 'application/json' },
-    body: JSON.stringify(escritas),
+    body: amigosDTO2Json([
+      { dono: eu.uid, amigoDTO: amigo2AmigoDTO(amigo) },
+      { dono: amigo.uid, amigoDTO: amigo2AmigoDTO(eu) },
+    ]),
   };
 
   // Correu bem: volta a pedir a lista, para o amigo novo aparecer no ecrã.
@@ -154,16 +140,16 @@ function gravarAmizade(sessao, eu, amigo, dispatch) {
 // Apaga a amizade dos DOIS lados num só pedido :commit.
 export function removerAmigo(sessao, amigo, dispatch) {
   console.log('removerAmigo: POST commit: apagar ' + amigo.numero);
-  const escritas = {
-    writes: [
-      { delete: caminhoAmizade(sessao.uid, amigo.uid) },
-      { delete: caminhoAmizade(amigo.uid, sessao.uid) },
-    ],
-  };
+  // Dados que saem: Amigo -> AmigoDTO -> JSON. Só o uid interessa para apagar.
+  // eu -> o próprio aluno, visto como amigo do outro.
+  const eu = new Amigo(sessao.uid, null, sessao.numero);
   const request = {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + sessao.idToken, 'Content-Type': 'application/json' },
-    body: JSON.stringify(escritas),
+    body: remocaoAmigosDTO2Json([
+      { dono: sessao.uid, amigoDTO: amigo2AmigoDTO(amigo) },
+      { dono: amigo.uid, amigoDTO: amigo2AmigoDTO(eu) },
+    ]),
   };
 
   // Correu bem: volta a pedir a lista, para o amigo desaparecer do ecrã.
@@ -180,51 +166,6 @@ export function removerAmigo(sessao, amigo, dispatch) {
   };
 
   makeHTTPRequest(ENDPOINTS.FIRESTORE + ':commit', request, success, failure);
-}
-
-// ---------------------------------------------------------------------------
-// Funções de apoio (fazem o papel do JsonHandler e do Mapper do Android)
-// ---------------------------------------------------------------------------
-
-// Documento da lista de amigos -> { uid, nome, numero }.
-// documento.name termina no uid do amigo: ".../alunos/{uid}/amigos/{uidAmigo}".
-// split('/') parte o texto pelas barras e pop() tira o último pedaço (o uidAmigo).
-function converterAmigo(documento) {
-  const campos = documento.fields;
-  return {
-    uid: documento.name.split('/').pop(),
-    nome: campos.nome.stringValue,
-    numero: campos.numero.stringValue,
-  };
-}
-
-// Documento alunos/{uid} -> { uid, nome, numero }.
-// Se o aluno não tiver nome, usa-se o número no lugar dele.
-function converterAluno(documento) {
-  const campos = documento.fields;
-  const numero = campos.numero.stringValue;
-  let nome = numero;
-  if (campos.nome) {
-    nome = campos.nome.stringValue;
-  }
-  return { uid: documento.name.split('/').pop(), nome: nome, numero: numero };
-}
-
-// Caminho do documento da amizade, no formato que o :commit pede:
-// "projects/mapa-isep/databases/(default)/documents/alunos/{dono}/amigos/{amigo}".
-function caminhoAmizade(uidDono, uidAmigo) {
-  return CAMINHO_FIRESTORE + '/alunos/' + uidDono + '/amigos/' + uidAmigo;
-}
-
-// Documento a gravar na lista do dono: o caminho (name) e os campos do amigo.
-function documentoAmigo(uidDono, amigo) {
-  return {
-    name: caminhoAmizade(uidDono, amigo.uid),
-    fields: {
-      nome: { stringValue: amigo.nome },
-      numero: { stringValue: amigo.numero },
-    },
-  };
 }
 
 // ---------------------------------------------------------------------------

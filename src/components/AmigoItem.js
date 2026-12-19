@@ -1,28 +1,38 @@
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { CORES } from '../config/cores';
 
 // Cartão de UM amigo (como o item_amigo.xml da app Android).
 // props.amigo     -> { uid, nome, numero } (vem do converterAmigo do AmigosActions.js).
 // props.onRemover -> função do ScreenAmigos, chamada quando se toca em "Remover".
+// props.onVerHorario -> função do ScreenAmigos, chamada quando se toca em "Horário".
 // props.bloqueado -> true enquanto se está a adicionar/remover (o botão não responde).
+// props.foto      -> foto do amigo em base64 (vem do state.fotosAmigos); undefined até chegar.
 const AmigoItem = (props) => {
   const { amigo } = props;
   console.log('AmigoItem: render: ' + amigo.nome);
 
-  // Primeira letra do nome, em maiúscula, para o círculo (no lugar da foto).
+  // Primeira letra do nome, em maiúscula, para o círculo quando não há foto.
   const inicial = amigo.nome.charAt(0).toUpperCase();
+
+  // Dentro do círculo: a foto, se já chegou; senão, a primeira letra.
+  let conteudoCirculo = <Text style={styles.inicial}>{inicial}</Text>;
+  if (props.foto) {
+    conteudoCirculo = <Image style={styles.foto} source={{ uri: 'data:image/jpeg;base64,' + props.foto }} />;
+  }
 
   return (
     <View style={styles.cartao}>
-      <View style={styles.circulo}>
-        <Text style={styles.inicial}>{inicial}</Text>
-      </View>
+      <View style={styles.circulo}>{conteudoCirculo}</View>
 
       {/* flex: 1 -> o nome e o número ocupam o espaço que sobra no meio. */}
       <View style={styles.info}>
         <Text style={styles.nome}>{amigo.nome}</Text>
         <Text style={styles.numero}>{amigo.numero}</Text>
       </View>
+
+      <TouchableOpacity style={styles.botaoRemover} onPress={() => props.onVerHorario(amigo)}>
+        <Text style={styles.textoHorario}>Horário</Text>
+      </TouchableOpacity>
 
       {/* () => props.onRemover(amigo): ao tocar, entrega ao ScreenAmigos o amigo deste cartão. */}
       <TouchableOpacity
@@ -58,6 +68,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 10,
+    overflow: 'hidden',
+  },
+  // A foto enche o círculo; o overflow 'hidden' do círculo corta os cantos.
+  foto: {
+    width: '100%',
+    height: '100%',
   },
   inicial: {
     fontSize: 22,
@@ -78,6 +94,11 @@ const styles = StyleSheet.create({
   botaoRemover: {
     paddingVertical: 8,
     paddingHorizontal: 12,
+  },
+  textoHorario: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: CORES.texto,
   },
   textoRemover: {
     fontSize: 14,

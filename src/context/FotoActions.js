@@ -1,10 +1,14 @@
 import { makeHTTPRequest } from '../services/Service';
 import { ENDPOINTS } from '../config/api';
+import { json2AlunoDTO, fotoDTO2Json } from '../handler/JsonHandler';
+import { alunoDTO2Aluno, aluno2AlunoDTO } from '../mappers/AlunoMapper';
+import Aluno from '../model/Aluno';
 
 
 export const FETCH_FOTO_STARTED = 'FETCH_FOTO_STARTED';
 export const FETCH_FOTO_SUCCESS = 'FETCH_FOTO_SUCCESS';
 export const FETCH_FOTO_FAILURE = 'FETCH_FOTO_FAILURE';
+export const FETCH_FOTO_AMIGO_SUCCESS = 'FETCH_FOTO_AMIGO_SUCCESS';
 
 
 export function fetchFoto(uid, idToken, dispatch){
@@ -22,13 +26,14 @@ export function fetchFoto(uid, idToken, dispatch){
     //Quando a Firebase responde, o makeHTTPRequest chama o success (correu bem) ou o failure (correu mal).
     //resposta -> o que a Firebase devolve: os dados do aluno (a foto vem lá dentro).
     const success = (resposta) => {
-        console.log('fetchFoto: resposta: tem foto:' + (resposta.fields.fotoBase64 !== undefined));
-        if (!resposta.fields.fotoBase64) {
+        // Dados que chegam: JSON -> DTO -> objeto (Aluno).
+        const aluno = alunoDTO2Aluno(json2AlunoDTO(resposta));
+        console.log('fetchFoto: resposta: tem foto:' + (aluno.foto !== null));
+        if (!aluno.foto) {
             dispatch(fetchFotoFailure('O aluno ainda não tem foto.'));
             return;
         }
-        const foto = resposta.fields.fotoBase64.stringValue;
-        dispatch(fetchFotoSuccess(foto));
+        dispatch(fetchFotoSuccess(aluno.foto));
         //manda ao reducer que muda o estado para o React Voltar a pintar
     }
 
@@ -76,13 +81,13 @@ export function fetchFotoFailure(message){
 
 
 export function enviarFoto(uid, idToken, foto, dispatch){
+    // Dados que saem: objeto (Aluno só com a foto) -> DTO -> JSON.
+    const aluno = new Aluno(uid, null, null, null, foto);
     const request = {
         method: 'PATCH',
         headers: { Authorization: 'Bearer ' + idToken ,'Content-Type': 'application/json'},
-        // Regra do Firestore: os campos vão dentro de "fields" e cada valor vai dentro do seu tipo
-        // (stringValue para texto, integerValue para números...). A foto é texto base64, por isso stringValue.
-        // JSON.stringify transforma o objeto em texto, porque o pedido só leva texto no body.
-        body: JSON.stringify({ fields: { fotoBase64: { stringValue: foto } } })
+        // O updateMask no endereço diz ao Firestore para mudar SÓ o fotoBase64 (o resto do aluno fica igual).
+        body: fotoDTO2Json(aluno2AlunoDTO(aluno)),
     };
 
     const url = ENDPOINTS.FIRESTORE + '/alunos/' + uid + '?updateMask.fieldPaths=fotoBase64';
@@ -105,4 +110,25 @@ export function enviarFoto(uid, idToken, foto, dispatch){
     makeHTTPRequest(url, request, success, failure);
 
 
+}
+
+// Foto de um amigo (pedida uma vez por amigo; fica guardada no state).
+// Sem foto guarda-se null, para não se voltar a pedir.
+export function fetchFotoAmigo(uidAmigo, idToken, dispatch) {
+  console.log('fetchFotoAmigo: GET alunos/' + uidAmigo);
+  const request = {
+    method: 'GET',
+    headers: { Authorization: 'Bearer ' + idToken },
+  };
+  const success = (documento) => {
+    const aluno = alunoDTO2Aluno(json2AlunoDTO(documento));
+    dispatch(fetchFotoAmigoSuccess(uidAmigo, aluno.foto));
+  };
+  const failure = (codigo) => console.log('fetchFotoAmigo: erro: ' + codigo);
+  makeHTTPRequest(ENDPOINTS.FIRESTORE + '/alunos/' + uidAmigo, request, success, failure);
+}
+
+export function fetchFotoAmigoSuccess(uid, foto) {
+  console.log('Action: fetchFotoAmigoSuccess: ' + uid);
+  return { type: FETCH_FOTO_AMIGO_SUCCESS, payload: { uid: uid, foto: foto } };
 }

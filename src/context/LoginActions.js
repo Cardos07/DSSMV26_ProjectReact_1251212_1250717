@@ -1,19 +1,22 @@
 import { makeHTTPRequest } from '../services/Service';
-import { ENDPOINTS, EMAIL_DOMAIN } from '../config/api';
+import { ENDPOINTS } from '../config/api';
 import { login } from './Actions';
+import { loginDTO2Json, json2SessaoDTO } from '../handler/JsonHandler';
+import { credenciais2LoginDTO, sessaoDTO2Sessao } from '../mappers/SessaoMapper';
 
 export const LOGIN_STARTED = 'LOGIN_STARTED';
 export const LOGIN_FAILURE = 'LOGIN_FAILURE';
 
 export function fetchLogin(numero, password, dispatch) {
-  const email = numero.trim() + EMAIL_DOMAIN;
-  console.log('fetchLogin: POST signInWithPassword: ' + email);
+  const numeroLimpo = numero.trim();
+  // Dados que saem: objeto -> DTO -> JSON.
+  const loginDTO = credenciais2LoginDTO(numeroLimpo, password);
+  console.log('fetchLogin: POST signInWithPassword: ' + loginDTO.email);
 
   const request = {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    // returnSecureToken: true -> o Firebase devolve o idToken para os pedidos seguintes.
-    body: JSON.stringify({ email: email, password: password, returnSecureToken: true }),
+    body: loginDTO2Json(loginDTO),
   };
 
   //quando o pedido de login corre bem
@@ -23,17 +26,10 @@ export function fetchLogin(numero, password, dispatch) {
     // O dispatch manda a action que o login criou.
     // O React chama o reducer com o state que tem guardado e com essa action,
     // porque o dispatch foi criado no useReducer (AppProvider.js), ligado ao reducer e ao state.
-    dispatch(
-      login({
-        //login() cria uma action com o tipo login e os dados
-        //que a firebase devolveu
-        //o dispatch manda essa action ao reducer
-        uid: res.localId,
-        idToken: res.idToken,
-        refreshToken: res.refreshToken,
-        numero: numero.trim(),
-      }),
-    );
+    // Dados que chegam: JSON -> DTO -> objeto (Sessao).
+    const sessao = sessaoDTO2Sessao(json2SessaoDTO(res), numeroLimpo);
+    //login() cria uma action com o tipo LOGIN e a sessão; o dispatch manda-a ao reducer.
+    dispatch(login(sessao));
   };
 
   

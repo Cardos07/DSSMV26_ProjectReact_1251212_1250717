@@ -1,69 +1,61 @@
 import { useState, useContext, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet } from 'react-native';
 import Carregamento from '../components/Carregamento';
 import AppContext from '../context/AppContext';
-import {
-  fetchAmigos,
-  fetchAmigosStarted,
-  adicionarAmigo,
-  removerAmigo,
-  alterarAmigosStarted,
-  alterarAmigosFailure,
-} from '../context/AmigosActions';
+import { fetchAmigos, fetchAmigosStarted, adicionarAmigo, removerAmigo, alterarAmigosStarted, alterarAmigosFailure } from '../context/AmigosActions';
+import { abrirHorarioAmigo } from '../context/HorarioAmigoActions';
+import { fetchFotoAmigo } from '../context/FotoActions';
 import AmigoItem from '../components/AmigoItem';
 import MenuConta from '../components/MenuConta';
 import { CORES } from '../config/cores';
 
-// Devolve true se o texto tiver exatamente 7 caracteres e todos forem algarismos (igual ao do LoginForm).
-function temSeteDigitos(texto) {
-  if (texto.length !== 7) {
-    return false;
-  }
-  for (let i = 0; i < texto.length; i++) {
-    if (texto[i] < '0' || texto[i] > '9') {
-      return false;
-    }
-  }
-  return true;
-}
-
-// Ecrã Amigos: lista de amigos, adicionar (C) e remover (D).
-// Disposição igual à do activity_amigos.xml da app Android.
+// Ecrã Amigos: ver, adicionar e remover amigos.
 const ScreenAmigos = () => {
-  // Vai buscar à store o estado global e o dispatch (como no ScreenInicio).
+  // Estado global e dispatch da store.
   const { state, dispatch } = useContext(AppContext);
   const { loading, error, data, aviso, mensagem, alterando } = state.amigos;
 
-  // Número escrito na caixa. Só este ecrã precisa dele, por isso fica num useState (como no LoginForm).
+
+
+  // Número escrito na caixa (só este ecrã o usa).
   const [numero, setNumero] = useState('');
   console.log('ScreenAmigos: render: loading:' + loading + ', amigos:' + data.length);
 
-  // Avisa que o pedido começou e pede a lista. O uid e o idToken vêm da sessão do login.
+
+
+  // Pede a lista de amigos ao servidor.
   const fetchData = () => {
     dispatch(fetchAmigosStarted());
     fetchAmigos(state.sessao.uid, state.sessao.idToken, dispatch);
   };
 
-  // useEffect com [] -> pede a lista só UMA vez, quando o ecrã aparece (como no Início).
+
+
+  // Sem o useEffect, o pedido repetia-se sem parar: chegam os amigos -> o state muda -> o ecrã redesenha-se -> volta a pedir.
   useEffect(() => {
     console.log('ScreenAmigos: useEffect: pede os amigos');
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Chamada quando se carrega em "Adicionar".
+
+
+  // Quando a lista de amigos chega (o data muda), pede a foto de cada amigo.
+  // [data] -> o useEffect só corre quando o data muda.
+  useEffect(() => {
+    // amigo -> nome dado a cada elemento do data (1.º o Rui, depois a Ana).
+    // Para cada amigo, o fetchFotoAmigo pede ao servidor a foto dele (pelo amigo.uid).
+    data.forEach((amigo) => fetchFotoAmigo(amigo.uid, state.sessao.idToken, dispatch));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
+
+
+  // Botão "Adicionar": verifica o número e pede ao servidor para juntar o amigo.
   const adicionar = () => {
     const numeroLimpo = numero.trim();
     console.log('ScreenAmigos: adicionar: ' + numeroLimpo);
 
-    // Mesmas regras da app Android, verificadas antes de ir ao Firebase.
     if (!temSeteDigitos(numeroLimpo)) {
       dispatch(alterarAmigosFailure('O número deve ter exatamente 7 dígitos.'));
       return;
@@ -72,7 +64,7 @@ const ScreenAmigos = () => {
       dispatch(alterarAmigosFailure('Não podes adicionar-te a ti próprio.'));
       return;
     }
-    // .filter(): fica só com os amigos que têm este número. Se a lista não ficar vazia, já é amigo.
+    // Já é amigo se algum amigo da lista tiver este número.
     if (data.filter((amigo) => amigo.numero === numeroLimpo).length > 0) {
       dispatch(alterarAmigosFailure('Este aluno já é teu amigo.'));
       return;
@@ -80,40 +72,82 @@ const ScreenAmigos = () => {
 
     dispatch(alterarAmigosStarted());
     adicionarAmigo(state.sessao, numeroLimpo, dispatch);
-    setNumero(''); // limpa a caixa
+    setNumero('');
   };
 
-  // Chamada pelo AmigoItem quando se toca em "Remover" (recebe o amigo desse cartão).
+
+
+  // Botão "Remover" de um cartão: pede ao servidor para tirar esse amigo.
   const remover = (amigo) => {
     console.log('ScreenAmigos: remover: ' + amigo.numero);
     dispatch(alterarAmigosStarted());
     removerAmigo(state.sessao, amigo, dispatch);
   };
 
-  // Renderização condicional (como no T13): o que aparece depende do estado do pedido.
+
+
+  // Botão "Horário" de um cartão: abre o horário desse amigo.
+  const verHorario = (amigo) => dispatch(abrirHorarioAmigo(amigo));
+
+
+
+  // Corre sempre que o ecrã se redesenha (é chamada no return, em {lista()}).
+  // Faz um AmigoItem para cada amigo do data; a foto entra como prop desse AmigoItem.
   const lista = () => {
-    if (loading === true) {
+    if (loading) {
       return <Carregamento />;
-    } else {
-      if (error !== null) {
-        return <Text style={styles.erro}>{error}</Text>;
-      } else {
-        if (data.length > 0) {
-          // Um AmigoItem por cada amigo. key: valor único de cada elemento (o uid do amigo).
-          // onRemover={remover}: entrega ao cartão a função que remove o amigo.
-          return data.map((amigo) => (
-            <AmigoItem key={amigo.uid} amigo={amigo} onRemover={remover} bloqueado={alterando} />
-          ));
-        } else {
-          return <Text style={styles.texto}>Ainda não adicionaste amigos.</Text>;
-        }
+    }
+    if (error !== null) {
+      return <Text style={styles.erro}>{error}</Text>;
+    }
+    if (data.length === 0) {
+      return <Text style={styles.texto}>Ainda não adicionaste amigos.</Text>;
+    }
+    // Um cartão (AmigoItem) por cada amigo.
+    return data.map((amigo) => (
+      <AmigoItem
+        key={amigo.uid}
+        amigo={amigo}
+        onRemover={remover}
+        onVerHorario={verHorario}
+        bloqueado={alterando}
+        foto={state.fotosAmigos[amigo.uid]}
+      />
+    ));
+  };
+
+
+
+
+
+  // true se o texto tiver 7 caracteres e todos forem algarismos.
+  function temSeteDigitos(texto) {
+    if (texto.length !== 7) {
+      return false;
+    }
+    for (let i = 0; i < texto.length; i++) {
+      if (texto[i] < '0' || texto[i] > '9') {
+        return false;
       }
     }
-  };
+    return true;
+  }
+
+
+
+  // Texto do botão "Adicionar": muda enquanto o servidor guarda.
+  let textoBotao = 'Adicionar';
+  if (alterando) {
+    textoBotao = 'A guardar...';
+  }
+
+
+  
+
 
   return (
     <View style={styles.ecra}>
-      {/* Cabeçalho: só o botão do menu, encostado à direita (fora do ScrollView, como no Início). */}
+      {/* Topo: botão do menu. */}
       <View style={styles.cabecalho}>
         <MenuConta />
       </View>
@@ -121,10 +155,10 @@ const ScreenAmigos = () => {
       <ScrollView contentContainerStyle={styles.conteudo}>
         <Text style={styles.titulo}>Os teus amigos</Text>
 
-        {/* Cartão "Adicionar amigo": caixa do número e botão vermelho. */}
+        {/* Cartão "Adicionar amigo": caixa do número, botão e avisos. */}
         <View style={styles.cartao}>
           <Text style={styles.subtitulo}>Adicionar amigo</Text>
-          {/* value={numero}: a caixa mostra sempre o que está no useState (assim o setNumero('') limpa-a). */}
+
           <TextInput
             style={styles.caixa}
             placeholder="Número de estudante do amigo"
@@ -135,20 +169,16 @@ const ScreenAmigos = () => {
             onChangeText={setNumero}
             editable={!alterando}
           />
+
           <TouchableOpacity style={styles.botao} onPress={adicionar} disabled={alterando}>
-            {alterando ? (
-              <Text style={styles.textoBotao}>A guardar...</Text>
-            ) : (
-              <Text style={styles.textoBotao}>Adicionar</Text>
-            )}
+            <Text style={styles.textoBotao}>{textoBotao}</Text>
           </TouchableOpacity>
 
-          {/* Aviso do adicionar/remover, se houver (caixa rosa). */}
           {aviso !== null && <Text style={styles.erro}>{aviso}</Text>}
-          {/* Mensagem de sucesso, se houver (caixa verde). */}
           {mensagem !== null && <Text style={styles.sucesso}>{mensagem}</Text>}
         </View>
 
+        {/* Cartões dos amigos. */}
         <View style={styles.lista}>{lista()}</View>
       </ScrollView>
     </View>

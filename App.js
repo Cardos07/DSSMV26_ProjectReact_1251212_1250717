@@ -1,13 +1,16 @@
-import { useContext } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { useContext, useEffect } from 'react';
+import { BackHandler } from 'react-native';
 import AppProvider from './src/context/AppProvider';
 import AppContext from './src/context/AppContext';
 import ScreenLogin from './src/screens/ScreenLogin';
 import ScreenInicio from './src/screens/ScreenInicio';
-import MenuConta from './src/components/MenuConta';
-import BarraNavegacao from './src/components/BarraNavegacao';
 import ScreenPerfil from './src/screens/ScreenPerfil';
 import ScreenAmigos from './src/screens/ScreenAmigos';
+import ScreenMapa from './src/screens/ScreenMapa';
+import ScreenHorarioAmigo from './src/screens/ScreenHorarioAmigo';
+import DetetorPresenca from './src/components/DetetorPresenca';
+import useSessao from './src/hooks/useSessao';
+import { mudarEcra } from './src/context/Actions';
 
 
 const Ecras = () => {
@@ -15,7 +18,7 @@ const Ecras = () => {
   // Quando um ecrã faz dispatch, o React chama o reducer, que devolve o state novo.
   // O React guarda-o e, porque o state mudou, volta a correr os componentes que usam
   // o useContext do AppContext, incluindo o Ecras, que lê o ecraAtual novo e mostra o ecrã certo.
-  const { state } = useContext(AppContext);
+  const { state, dispatch } = useContext(AppContext);
   //AppContext um objeto do React que serve para levar dados
   //de um componente para os componentes que estão dentro dele
   //o useContext procura o Provider do AppContext, uma vez que foi esse o Context que 
@@ -23,6 +26,34 @@ const Ecras = () => {
   //devolve oque ta dentro do value, mas so aproveitamos o state
   //uma vez que definimos isso nos parenteses
   console.log('Ecras: render: ' + state.ecraAtual);
+
+  // Repõe, guarda, termina e renova a sessão. Fica no Ecras porque ele está sempre aberto.
+  useSessao();
+
+  // Botão "voltar" do Android: sem isto fechava a app em qualquer ecrã.
+  // No login e no Início deixa sair (devolve false); no horário de um amigo volta aos amigos;
+  // nos outros ecrãs volta ao Início (devolve true = "já tratei, não feches").
+  useEffect(() => {
+    const voltar = () => {
+      if (state.ecraAtual === 'abertura' || state.ecraAtual === 'login' || state.ecraAtual === 'inicio') {
+        return false;
+      }
+      if (state.ecraAtual === 'horarioAmigo') {
+        dispatch(mudarEcra('amigos'));
+      } else {
+        dispatch(mudarEcra('inicio'));
+      }
+      return true;
+    };
+    const subscricao = BackHandler.addEventListener('hardwareBackPress', voltar);
+    // Ao mudar de ecrã, tira o "voltar" antigo (que ainda tinha o ecraAtual anterior).
+    return () => subscricao.remove();
+  }, [state.ecraAtual, dispatch]);
+
+  // A app acabou de abrir: ainda não se sabe se mostra o login ou o Início.
+  if (state.ecraAtual === 'abertura') {
+    return null;
+  }
 
   if (state.ecraAtual === 'login') {
     //Sempre que o state muda, o React volta a correr o Ecras.
@@ -43,21 +74,28 @@ const Ecras = () => {
     return <ScreenAmigos />;
   }
 
-  // Os outros ecrãs ainda não existem: por agora fica o texto de teste.
-  // Tem o MenuConta para se poder voltar ao Início ou terminar sessão.
-  // Tem também a barra Início/Mapa no fundo (o ecrã do Mapa vai precisar dela).
-  return (
-    <View style={styles.ecra}>
-      <View style={styles.container}>
-        <View style={styles.menu}>
-          <MenuConta />
-        </View>
-        <Text style={styles.texto}>Mapa do ISEP</Text>
-        <Text>Ecrã atual: {state.ecraAtual}</Text>
-      </View>
-      <BarraNavegacao />
-    </View>
-  );
+  // O separador "Mapa" da barra de baixo: o mapa do campus com os amigos.
+  if (state.ecraAtual === 'mapa') {
+    return <ScreenMapa />;
+  }
+
+  // O botão "Ver horário" de um amigo: as aulas de hoje dele.
+  if (state.ecraAtual === 'horarioAmigo') {
+    return <ScreenHorarioAmigo />;
+  }
+
+  // Ecrã desconhecido: mostra o Início, para nunca ficar um ecrã vazio.
+  return <ScreenInicio />;
+};
+
+// Corre o detetor de presença na biblioteca só quando há sessão (em qualquer ecrã).
+// Não desenha nada: fica ao lado do Ecras dentro do AppProvider para poder usar o state.
+const Detetor = () => {
+  const { state } = useContext(AppContext);
+  if (state.sessao === null) {
+    return null;
+  }
+  return <DetetorPresenca />;
 };
 
 const App = () => {
@@ -72,6 +110,7 @@ const App = () => {
     //estar dentro de appProvider(store) só dá acesso
     <AppProvider>
       <Ecras />
+      <Detetor />
     </AppProvider>
     //para por um componente no ecra
     //escreve-se o nome dele entre < />
@@ -79,28 +118,5 @@ const App = () => {
     //mas primeiro desenha o AppProvider
   );
 };
-
-const styles = StyleSheet.create({
-  // Ecrã todo: em cima o conteúdo (flex: 1), em baixo a barra.
-  ecra: {
-    flex: 1,
-  },
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  // Menu no canto superior direito (abaixo da barra de estado).
-  menu: {
-    position: 'absolute',
-    top: 56, // abaixo da barra de estado (horas, bateria)
-    right: 16,
-    zIndex: 1,
-  },
-  texto: {
-    fontSize: 24,
-    fontWeight: 'bold',
-  },
-});
 
 export default App;

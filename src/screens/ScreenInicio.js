@@ -6,6 +6,7 @@ import { fetchAulas, fetchAulasStarted } from '../context/AulasActions';
 import AulaItem from '../components/AulaItem';
 import MenuConta from '../components/MenuConta';
 import BarraNavegacao from '../components/BarraNavegacao';
+import CartaoBiblioteca from '../components/CartaoBiblioteca';
 import { CORES } from '../config/cores';
 
 // Nomes dos dias pela ordem do getDay() do JavaScript (0 = domingo).
@@ -104,6 +105,7 @@ const ScreenInicio = () => {
           <Text style={styles.data}>{textoHoje}</Text>
           {conteudo()}
         </View>
+        <CartaoBiblioteca />
       </ScrollView>
 
       {/* Barra de baixo com Início e Mapa (fica sempre no fundo do ecrã). */}
