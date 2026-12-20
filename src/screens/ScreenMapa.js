@@ -9,7 +9,7 @@ import { permissaoLocalizacao } from '../context/BibliotecaActions';
 import { obterProximaAula, estaADecorrer, horaAgora } from '../context/AulasActions';
 import { temPermissaoLocalizacao, pedirPermissaoLocalizacao } from '../helper/PermissaoLocalizacao';
 import { legendaVistoHa, distanciaMetros } from '../helper/Tempo';
-import useAppAtiva from '../helper/useAppAtiva';
+import useAppAtiva from '../hooks/useAppAtiva';
 import Localizacao from '../model/Localizacao';
 import MenuConta from '../components/MenuConta';
 import BarraNavegacao from '../components/BarraNavegacao';

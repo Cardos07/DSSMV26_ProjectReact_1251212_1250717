@@ -3,7 +3,7 @@ import AppContext from '../context/AppContext';
 import { logout } from '../context/Actions';
 import { restaurarSessao, fetchRenovarSessao } from '../context/SessaoActions';
 import { guardarSessao, apagarSessao, registarAtividade } from '../services/SessaoStorage';
-import useAppAtiva from '../helper/useAppAtiva';
+import useAppAtiva from './useAppAtiva';
 import { VALIDADE_SESSAO_MS, MARGEM_RENOVACAO_MS, REPETIR_RENOVACAO_MS } from '../config/sessao';
 
 // Trata da sessão em qualquer ecrã: repõe, guarda, termina e renova.

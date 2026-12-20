@@ -3,11 +3,11 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import AppContext from '../context/AppContext';
 import { fetchLotacao, fetchLotacaoStarted, permissaoLocalizacao } from '../context/BibliotecaActions';
 import { temPermissaoLocalizacao, pedirPermissaoLocalizacao } from '../helper/PermissaoLocalizacao';
-import useAppAtiva from '../helper/useAppAtiva';
+import useAppAtiva from '../hooks/useAppAtiva';
 import { CORES } from '../config/cores';
 
 // Cartão "Biblioteca" do Início: quantas pessoas estão lá agora (como o da app Android).
-// A lotação vem das presenças que o DetetorPresenca de cada aluno envia;
+// A lotação vem das presenças que o useDetetorPresenca de cada aluno envia;
 // por isso, sem a localização precisa (precisa para ver o Wi-Fi), o cartão pede-a primeiro.
 const CartaoBiblioteca = () => {
   const { state, dispatch } = useContext(AppContext);

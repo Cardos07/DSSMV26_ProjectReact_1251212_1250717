@@ -8,8 +8,8 @@ import ScreenPerfil from './src/screens/ScreenPerfil';
 import ScreenAmigos from './src/screens/ScreenAmigos';
 import ScreenMapa from './src/screens/ScreenMapa';
 import ScreenHorarioAmigo from './src/screens/ScreenHorarioAmigo';
-import DetetorPresenca from './src/components/DetetorPresenca';
 import useSessao from './src/hooks/useSessao';
+import useDetetorPresenca from './src/hooks/useDetetorPresenca';
 import { mudarEcra } from './src/context/Actions';
 
 
@@ -29,6 +29,9 @@ const Ecras = () => {
 
   // Repõe, guarda, termina e renova a sessão. Fica no Ecras porque ele está sempre aberto.
   useSessao();
+
+  // Procura o router da biblioteca em qualquer ecrã, enquanto há sessão.
+  useDetetorPresenca();
 
   // Botão "voltar" do Android: sem isto fechava a app em qualquer ecrã.
   // No login e no Início deixa sair (devolve false); no horário de um amigo volta aos amigos;
@@ -88,16 +91,6 @@ const Ecras = () => {
   return <ScreenInicio />;
 };
 
-// Corre o detetor de presença na biblioteca só quando há sessão (em qualquer ecrã).
-// Não desenha nada: fica ao lado do Ecras dentro do AppProvider para poder usar o state.
-const Detetor = () => {
-  const { state } = useContext(AppContext);
-  if (state.sessao === null) {
-    return null;
-  }
-  return <DetetorPresenca />;
-};
-
 const App = () => {
   //definimos a funcao App
   //() metemos aqui dentro oque a função recebe
@@ -110,7 +103,6 @@ const App = () => {
     //estar dentro de appProvider(store) só dá acesso
     <AppProvider>
       <Ecras />
-      <Detetor />
     </AppProvider>
     //para por um componente no ecra
     //escreve-se o nome dele entre < />

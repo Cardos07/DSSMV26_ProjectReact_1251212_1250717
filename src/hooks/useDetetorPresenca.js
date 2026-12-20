@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef } from 'react';
 import AppContext from '../context/AppContext';
 import { marcarPresenca, removerPresenca, fetchLotacao } from '../context/BibliotecaActions';
 import { sinalDaBiblioteca } from '../helper/WifiBiblioteca';
-import useAppAtiva from '../helper/useAppAtiva';
+import useAppAtiva from './useAppAtiva';
 import { LIMIAR_ENTRADA, LIMIAR_SAIDA, INTERVALO_SCAN_MS, RENOVAR_PRESENCA_MS } from '../config/biblioteca';
 
 // Espera antes de parar quando a app vai para fundo (igual à app Android):
@@ -10,14 +10,14 @@ import { LIMIAR_ENTRADA, LIMIAR_SAIDA, INTERVALO_SCAN_MS, RENOVAR_PRESENCA_MS } 
 const ESPERA_ANTES_DE_PARAR_MS = 2000;
 
 // Detetor de presença na biblioteca (como o DetetorPresenca da app Android).
-// Não desenha nada (devolve null): só corre por trás, em qualquer ecrã, enquanto há sessão,
+// Não desenha nada: só corre por trás, em qualquer ecrã, enquanto há sessão,
 // a app está à frente e há permissão de localização.
 // De 30 em 30 s vê o sinal do router da biblioteca e decide:
 //   não estava lá e o sinal é forte (>= -65)        -> marca a presença (PATCH)
 //   estava lá e o sinal é fraco (< -75) ou não há   -> tira a presença (DELETE)
 //   continua lá e já passaram 2 min                 -> renova a presença (PATCH)
 // No fim de cada ciclo atualiza a lotação do cartão da biblioteca.
-const DetetorPresenca = () => {
+export default function useDetetorPresenca() {
   const { state, dispatch } = useContext(AppContext);
   const { sessao } = state;
   const temPermissao = state.biblioteca.permissao === true;
@@ -28,7 +28,12 @@ const DetetorPresenca = () => {
   const ultimaRenovacao = useRef(0);
 
   useEffect(() => {
-    if (sessao === null || !temPermissao) {
+    if (sessao === null) {
+      // Sessão terminada: o próximo aluno a entrar começa como "fora da biblioteca".
+      presente.current = false;
+      return undefined;
+    }
+    if (!temPermissao) {
       return undefined;
     }
 
@@ -96,7 +101,7 @@ const DetetorPresenca = () => {
       paragem = setTimeout(parar, ESPERA_ANTES_DE_PARAR_MS);
     }
 
-    // Corre quando muda a sessão, a permissão ou o appAtiva, e quando o detetor sai do ecrã (logout).
+    // Corre quando muda a sessão, a permissão ou o appAtiva, e no logout.
     return () => {
       clearTimeout(paragem);
       ativo = false;
@@ -104,8 +109,4 @@ const DetetorPresenca = () => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessao, temPermissao, appAtiva]);
-
-  return null;
-};
-
-export default DetetorPresenca;
+}

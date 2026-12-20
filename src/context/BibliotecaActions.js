@@ -40,7 +40,7 @@ export function fetchLotacao(idToken, dispatch) {
 }
 
 // ---------------------------------------------------------------------------
-// Presença do próprio aluno (usado pelo DetetorPresenca)
+// Presença do próprio aluno (usado pelo useDetetorPresenca)
 // ---------------------------------------------------------------------------
 // Marca (ou renova) a presença: PATCH presencas/{uid} com a hora de agora.
 // quandoAcabar(ok) é chamada no fim, com true se correu bem.

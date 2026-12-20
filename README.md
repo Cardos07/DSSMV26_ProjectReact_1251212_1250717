@@ -39,11 +39,16 @@ View → dispatch(Action) → Reducer → novo State → View
 
 | Pasta | Papel |
 |---|---|
-| `src/context/` | Flux: `AppContext` (contexto), `AppProvider` (store com `useReducer`), `Actions` (tipos e action creators) e `Reducer` |
-| `src/services/` | Chamadas REST (`fetch`) ao Firebase e a outras APIs |
+| `src/context/` | Flux: `AppContext` (contexto), `AppProvider` (store com `useReducer`), `EstadoInicial`, `Reducer` e as actions (`Actions` e um ficheiro por tema, ex.: `AmigosActions`) |
+| `src/services/` | `Service` (pedidos REST com `fetch`) e `SessaoStorage` (sessão guardada no telemóvel) |
 | `src/components/` | Componentes reutilizáveis |
 | `src/screens/` | Ecrãs da aplicação |
+| `src/hooks/` | Código que não desenha nada: sessão, presença na biblioteca e app à frente ou em fundo |
+| `src/handler/` | `JsonHandler`: passa o JSON do Firebase a DTO e os DTO a JSON |
+| `src/dto/` | Dados com a forma em que o Firebase os envia e recebe |
+| `src/mappers/` | Passam os DTO a classes de domínio e vice-versa |
 | `src/model/` | Classes de domínio |
+| `src/helper/` | Funções de apoio: permissão de localização, Wi-Fi da biblioteca e tempo |
 | `src/config/` | Configuração (ex.: chaves do Firebase, que não vão para o git) |
 | `assets/images/` | Imagens |
 | `__tests__/` | Testes |
