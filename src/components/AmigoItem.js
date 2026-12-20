@@ -20,6 +20,9 @@ const AmigoItem = (props) => {
     conteudoCirculo = <Image style={styles.foto} source={{ uri: 'data:image/jpeg;base64,' + props.foto }} />;
   }
 
+
+
+  
   return (
     <View style={styles.cartao}>
       <View style={styles.circulo}>{conteudoCirculo}</View>

@@ -14,6 +14,7 @@ const ScreenAmigos = () => {
   // Estado global e dispatch da store.
   const { state, dispatch } = useContext(AppContext);
   const { loading, error, data, aviso, mensagem, alterando } = state.amigos;
+  //O data é a lista dos teus amigos.
 
 
 
@@ -91,8 +92,16 @@ const ScreenAmigos = () => {
 
 
 
-  // Corre sempre que o ecrã se redesenha (é chamada no return, em {lista()}).
-  // Faz um AmigoItem para cada amigo do data; a foto entra como prop desse AmigoItem.
+  // Desenha o cartão de cada amigo no ecrã: faz um AmigoItem para cada amigo do data.
+  // A foto entra como prop de cada AmigoItem.
+  //
+  // Corre sempre que o ecrã Amigos é desenhado, porque é chamada no return:
+  // 1. O ecrã abre: a lista() corre, mas o data está vazio e não há cartões.
+  // 2. O Firebase responde: o reducer põe os amigos no data.
+  // 3. O state mudou: o ecrã redesenha-se, a lista() volta a correr e faz os cartões.
+  //
+  // O ecrã redesenha-se porque o ScreenAmigos ficou registado no Provider com o useContext:
+  // o React volta a correr quem está registado, para não mostrar dados velhos.
   const lista = () => {
     if (loading) {
       return <Carregamento />;
@@ -105,6 +114,8 @@ const ScreenAmigos = () => {
     }
     // Um cartão (AmigoItem) por cada amigo.
     return data.map((amigo) => (
+      //O data é a lista dos teus amigos.
+      //fomos buscar ao state na linha 16 deste mesmo ficheiro
       <AmigoItem
         key={amigo.uid}
         amigo={amigo}
@@ -147,18 +158,27 @@ const ScreenAmigos = () => {
 
   return (
     <View style={styles.ecra}>
-      {/* Topo: botão do menu. */}
+
+      {/* Botão do menu */}
       <View style={styles.cabecalho}>
         <MenuConta />
       </View>
 
+
+
       <ScrollView contentContainerStyle={styles.conteudo}>
+
+        {/* Título */}
         <Text style={styles.titulo}>Os teus amigos</Text>
 
-        {/* Cartão "Adicionar amigo": caixa do número, botão e avisos. */}
+
+
+        {/* Cartão "Adicionar amigo" */}
         <View style={styles.cartao}>
           <Text style={styles.subtitulo}>Adicionar amigo</Text>
 
+
+          {/* Caixa do número */}
           <TextInput
             style={styles.caixa}
             placeholder="Número de estudante do amigo"
@@ -170,20 +190,34 @@ const ScreenAmigos = () => {
             editable={!alterando}
           />
 
+
+          {/* Botão "Adicionar" */}
           <TouchableOpacity style={styles.botao} onPress={adicionar} disabled={alterando}>
             <Text style={styles.textoBotao}>{textoBotao}</Text>
           </TouchableOpacity>
 
+
+          {/* Aviso de erro */}
           {aviso !== null && <Text style={styles.erro}>{aviso}</Text>}
+
+
+          {/* Mensagem de sucesso */}
           {mensagem !== null && <Text style={styles.sucesso}>{mensagem}</Text>}
         </View>
 
-        {/* Cartões dos amigos. */}
+
+
+        {/* Cartões dos amigos: a lista() devolve um AmigoItem por amigo */}
         <View style={styles.lista}>{lista()}</View>
+
       </ScrollView>
     </View>
   );
 };
+
+
+
+
 
 const styles = StyleSheet.create({
   ecra: {
