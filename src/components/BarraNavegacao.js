@@ -4,10 +4,7 @@ import AppContext from '../context/AppContext';
 import { mudarEcra } from '../context/Actions';
 import { CORES } from '../config/cores';
 
-// Barra de baixo com os botões Início e Mapa (como a do activity_menu_principal.xml da app Android).
-// Está em components porque é usada em mais do que um ecrã (Início e, depois, Mapa).
 const BarraNavegacao = () => {
-  // Só precisa do dispatch para mudar de ecrã (como o MenuConta).
   const { dispatch } = useContext(AppContext);
   console.log('BarraNavegacao: render');
 
@@ -17,7 +14,6 @@ const BarraNavegacao = () => {
 
 
       {/* ===== Botão Início ===== */}
-      {/* Cada botão manda a action mudarEcra ao reducer, que muda o ecraAtual. */}
       <TouchableOpacity style={styles.botao} onPress={() => dispatch(mudarEcra('inicio'))}>
         <Image style={styles.icone} source={require('../../assets/images/icone_inicio.png')} />
         <Text style={styles.texto}>Início</Text>
@@ -51,7 +47,6 @@ const BarraNavegacao = () => {
 
 
 const styles = StyleSheet.create({
-  // Faixa branca no fundo do ecrã, com sombra por cima (elevation 8, como no Android).
   barra: {
     flexDirection: 'row',
     paddingHorizontal: 24,
@@ -59,8 +54,6 @@ const styles = StyleSheet.create({
     backgroundColor: CORES.cartao,
     elevation: 8,
   },
-  // flex: 1 -> os dois botões dividem a largura ao meio.
-  // flexDirection: 'row' -> ícone e texto lado a lado.
   botao: {
     flex: 1,
     flexDirection: 'row',
@@ -84,5 +77,7 @@ const styles = StyleSheet.create({
     color: CORES.texto,
   },
 });
+
+
 
 export default BarraNavegacao;

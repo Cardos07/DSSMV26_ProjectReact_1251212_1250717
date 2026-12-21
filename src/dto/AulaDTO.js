@@ -1,4 +1,3 @@
-// DTO de um documento da coleção aulas, com os nomes dos campos do Firestore.
 export default class AulaDTO {
   constructor(id, nome, diaSemana, horaInicio, horaFim, salaId, turmaId) {
     this.id = id;

@@ -1,8 +1,6 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { CORES } from '../config/cores';
 
-// Aparece enquanto se espera pela resposta do Firebase.
-// É o mesmo que o NewsLoading da aula (TP13): uma View com um Text lá dentro.
 const Carregamento = () => {
   console.log('Carregamento: render');
   return (
@@ -39,5 +37,7 @@ const styles = StyleSheet.create({
     color: CORES.principal,
   },
 });
+
+
 
 export default Carregamento;

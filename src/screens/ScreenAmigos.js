@@ -9,50 +9,29 @@ import AmigoItem from '../components/AmigoItem';
 import MenuConta from '../components/MenuConta';
 import { CORES } from '../config/cores';
 
-// Ecrã Amigos: ver, adicionar e remover amigos.
 const ScreenAmigos = () => {
-  // Estado global e dispatch da store.
   const { state, dispatch } = useContext(AppContext);
   const { loading, error, data, aviso, mensagem, alterando } = state.amigos;
-  //O data é a lista dos teus amigos.
 
-
-
-  // Número escrito na caixa (só este ecrã o usa).
   const [numero, setNumero] = useState('');
   console.log('ScreenAmigos: render: loading:' + loading + ', amigos:' + data.length);
 
-
-
-  // Pede a lista de amigos ao servidor.
   const fetchData = () => {
     dispatch(fetchAmigosStarted());
     fetchAmigos(state.sessao.uid, state.sessao.idToken, dispatch);
   };
 
-
-
-  // Sem o useEffect, o pedido repetia-se sem parar: chegam os amigos -> o state muda -> o ecrã redesenha-se -> volta a pedir.
   useEffect(() => {
     console.log('ScreenAmigos: useEffect: pede os amigos');
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-
-
-  // Quando a lista de amigos chega (o data muda), pede a foto de cada amigo.
-  // [data] -> o useEffect só corre quando o data muda.
   useEffect(() => {
-    // amigo -> nome dado a cada elemento do data (1.º o Rui, depois a Ana).
-    // Para cada amigo, o fetchFotoAmigo pede ao servidor a foto dele (pelo amigo.uid).
     data.forEach((amigo) => fetchFotoAmigo(amigo.uid, state.sessao.idToken, dispatch));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
 
-
-
-  // Botão "Adicionar": verifica o número e pede ao servidor para juntar o amigo.
   const adicionar = () => {
     const numeroLimpo = numero.trim();
     console.log('ScreenAmigos: adicionar: ' + numeroLimpo);
@@ -65,7 +44,6 @@ const ScreenAmigos = () => {
       dispatch(alterarAmigosFailure('Não podes adicionar-te a ti próprio.'));
       return;
     }
-    // Já é amigo se algum amigo da lista tiver este número.
     if (data.filter((amigo) => amigo.numero === numeroLimpo).length > 0) {
       dispatch(alterarAmigosFailure('Este aluno já é teu amigo.'));
       return;
@@ -76,32 +54,14 @@ const ScreenAmigos = () => {
     setNumero('');
   };
 
-
-
-  // Botão "Remover" de um cartão: pede ao servidor para tirar esse amigo.
   const remover = (amigo) => {
     console.log('ScreenAmigos: remover: ' + amigo.numero);
     dispatch(alterarAmigosStarted());
     removerAmigo(state.sessao, amigo, dispatch);
   };
 
-
-
-  // Botão "Horário" de um cartão: abre o horário desse amigo.
   const verHorario = (amigo) => dispatch(abrirHorarioAmigo(amigo));
 
-
-
-  // Desenha o cartão de cada amigo no ecrã: faz um AmigoItem para cada amigo do data.
-  // A foto entra como prop de cada AmigoItem.
-  //
-  // Corre sempre que o ecrã Amigos é desenhado, porque é chamada no return:
-  // 1. O ecrã abre: a lista() corre, mas o data está vazio e não há cartões.
-  // 2. O Firebase responde: o reducer põe os amigos no data.
-  // 3. O state mudou: o ecrã redesenha-se, a lista() volta a correr e faz os cartões.
-  //
-  // O ecrã redesenha-se porque o ScreenAmigos ficou registado no Provider com o useContext:
-  // o React volta a correr quem está registado, para não mostrar dados velhos.
   const lista = () => {
     if (loading) {
       return <Carregamento />;
@@ -112,10 +72,7 @@ const ScreenAmigos = () => {
     if (data.length === 0) {
       return <Text style={styles.texto}>Ainda não adicionaste amigos.</Text>;
     }
-    // Um cartão (AmigoItem) por cada amigo.
     return data.map((amigo) => (
-      //O data é a lista dos teus amigos.
-      //fomos buscar ao state na linha 16 deste mesmo ficheiro
       <AmigoItem
         key={amigo.uid}
         amigo={amigo}
@@ -127,11 +84,6 @@ const ScreenAmigos = () => {
     ));
   };
 
-
-
-
-
-  // true se o texto tiver 7 caracteres e todos forem algarismos.
   function temSeteDigitos(texto) {
     if (texto.length !== 7) {
       return false;
@@ -144,17 +96,10 @@ const ScreenAmigos = () => {
     return true;
   }
 
-
-
-  // Texto do botão "Adicionar": muda enquanto o servidor guarda.
   let textoBotao = 'Adicionar';
   if (alterando) {
     textoBotao = 'A guardar...';
   }
-
-
-  
-
 
   return (
     <View style={styles.ecra}>
@@ -254,9 +199,8 @@ const styles = StyleSheet.create({
   ecra: {
     flex: 1,
     backgroundColor: CORES.fundo,
-    paddingTop: 40, // espaço para a barra de estado (horas, bateria)
+    paddingTop: 40,
   },
-  // justifyContent: 'flex-end' -> o botão do menu fica encostado à direita.
   cabecalho: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
@@ -274,7 +218,6 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: CORES.texto,
   },
-  // Cartão branco com borda e cantos de 24 (bg_campus_card.xml).
   cartao: {
     marginTop: 24,
     padding: 20,
@@ -288,7 +231,6 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: CORES.texto,
   },
-  // Caixa de texto com fundo claro e cantos de 14 (bg_campus_input.xml), igual à do login.
   caixa: {
     marginTop: 8,
     minHeight: 56,
@@ -300,7 +242,6 @@ const styles = StyleSheet.create({
     backgroundColor: CORES.fundo,
     color: CORES.texto,
   },
-  // Botão vermelho "Adicionar", com texto branco (como no Android).
   botao: {
     marginTop: 12,
     minHeight: 52,
@@ -321,7 +262,6 @@ const styles = StyleSheet.create({
     backgroundColor: CORES.fundoErro,
     color: CORES.texto,
   },
-  // Igual à caixa do erro, mas com fundo verde claro e texto verde.
   sucesso: {
     marginTop: 12,
     padding: 12,
@@ -337,5 +277,7 @@ const styles = StyleSheet.create({
     color: CORES.texto,
   },
 });
+
+
 
 export default ScreenAmigos;

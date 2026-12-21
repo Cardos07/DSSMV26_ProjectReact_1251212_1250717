@@ -1,6 +1,6 @@
-// Texto "visto há ..." para um amigo cuja posição tem mais de 5 minutos
-// (igual ao AmigosNoMapa da app Android). Devolve null se a posição é recente.
 const CINCO_MINUTOS_MS = 5 * 60 * 1000;
+
+
 
 export function legendaVistoHa(atualizadoEm, agora) {
   if (atualizadoEm === null) {
@@ -10,7 +10,6 @@ export function legendaVistoHa(atualizadoEm, agora) {
   if (passou < CINCO_MINUTOS_MS) {
     return null;
   }
-  // Math.floor arredonda para baixo: 7,9 min -> 7 min.
   const minutos = Math.floor(passou / 60000);
   if (minutos < 60) {
     return 'visto há ' + minutos + ' min';
@@ -26,8 +25,8 @@ export function legendaVistoHa(atualizadoEm, agora) {
   return 'visto há ' + dias + ' dias';
 }
 
-// Distância em metros entre dois pontos (fórmula de Haversine), para saber
-// se o aluno andou 3 metros desde o último envio.
+
+
 export function distanciaMetros(lat1, lon1, lat2, lon2) {
   const raioTerra = 6371000;
   const rad = (graus) => (graus * Math.PI) / 180;

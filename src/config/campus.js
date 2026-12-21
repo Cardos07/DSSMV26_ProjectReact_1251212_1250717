@@ -1,17 +1,18 @@
-// Dados fixos do mapa do campus (iguais aos do MapaCampus da app Android).
 
-// Centro da câmara ao abrir o mapa.
+
+
 export const CENTRO_ISEP = { latitude: 41.17827, longitude: -8.60727 };
 export const ZOOM_INICIAL = 19;
-// Limites do zoom: não se afasta mais do que 16 nem se aproxima mais do que 21.
 export const ZOOM_MINIMO = 16;
 export const ZOOM_MAXIMO = 21;
 
-// Cantos do retângulo onde a câmara pode andar (não se arrasta para fora do campus).
+
+
 export const CANTO_SUDOESTE = { latitude: 41.1770955, longitude: -8.6091907 };
 export const CANTO_NORDESTE = { latitude: 41.1795948, longitude: -8.6056156 };
 
-// Retângulo grande à volta do Porto: é a parte pintada de branco da máscara.
+
+
 export const LIMITE_EXTERIOR = [
   { latitude: 41.25, longitude: -8.7 },
   { latitude: 41.25, longitude: -8.5 },
@@ -19,7 +20,8 @@ export const LIMITE_EXTERIOR = [
   { latitude: 41.1, longitude: -8.7 },
 ];
 
-// Contorno do ISEP: o "buraco" da máscara, por onde se vê o satélite.
+
+
 export const CONTORNO_ISEP = [
   { latitude: 41.1788413, longitude: -8.6091907 },
   { latitude: 41.1787122, longitude: -8.6091844 },

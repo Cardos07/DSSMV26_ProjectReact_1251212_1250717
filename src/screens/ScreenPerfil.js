@@ -36,10 +36,6 @@ const ScreenPerfil = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-
-
-
-
     return (
         <View style={styles.container}>
 
@@ -186,5 +182,7 @@ const styles = StyleSheet.create({
     },
 
 });
+
+
 
 export default ScreenPerfil;

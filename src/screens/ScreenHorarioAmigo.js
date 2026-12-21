@@ -7,13 +7,11 @@ import { fetchHorarioAmigo, fetchHorarioAmigoStarted } from '../context/HorarioA
 import MenuConta from '../components/MenuConta';
 import { CORES } from '../config/cores';
 
-// Ecrã "Horário do amigo": as aulas de hoje de um amigo (como o activity_horario_amigo.xml).
 const ScreenHorarioAmigo = () => {
   const { state, dispatch } = useContext(AppContext);
   const { amigo, loading, error, data } = state.horarioAmigo;
   console.log('ScreenHorarioAmigo: render: loading:' + loading + ', aulas:' + data.length);
 
-  // useEffect com [] -> pede as aulas do amigo só uma vez, quando o ecrã aparece.
   useEffect(() => {
     if (amigo !== null) {
       dispatch(fetchHorarioAmigoStarted());
@@ -22,10 +20,8 @@ const ScreenHorarioAmigo = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Seta "voltar": regressa à lista de amigos.
   const voltar = () => dispatch(mudarEcra('amigos'));
 
-  // Renderização condicional: carregar, erro, sem aulas ou a lista.
   const conteudo = () => {
     if (loading === true) {
       return <Carregamento />;
@@ -36,7 +32,6 @@ const ScreenHorarioAmigo = () => {
     if (data.length === 0) {
       return <Text style={styles.texto}>Este amigo não tem aulas hoje.</Text>;
     }
-    // Cada linha: "início–fim disciplina (sala)", como na app Android.
     return data.map((aula) => (
       <Text key={aula.id} style={styles.texto}>
         {aula.horaInicio}–{aula.horaFim} {aula.disciplina} ({aula.sala})
@@ -154,5 +149,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
 });
+
+
 
 export default ScreenHorarioAmigo;

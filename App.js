@@ -67,6 +67,8 @@ const Ecras = () => {
   return <ScreenInicio />;
 };
 
+
+
 const App = () => {
   return (
     <AppProvider>
@@ -74,5 +76,7 @@ const App = () => {
     </AppProvider>
   );
 };
+
+
 
 export default App;

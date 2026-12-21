@@ -3,24 +3,12 @@ import { View, Text, Image, StyleSheet } from 'react-native';
 import { Marker } from 'react-native-maps';
 import { CORES } from '../config/cores';
 
-// Marcador do mapa com a foto de um aluno num círculo (como o IconeFotoHelper da app Android).
-// props.coordenadas -> { latitude, longitude }
-// props.titulo      -> texto ao tocar no marcador
-// props.nome        -> para a inicial, quando não há foto
-// props.foto        -> foto em base64, ou null
-// props.cor         -> cor do contorno (azul o próprio, vermelho os amigos, cinzento posição antiga)
-// props.legenda     -> texto por cima (ex.: "visto há 7 min"), ou null
-// props.apagado     -> true quando a posição é antiga (foto mais clara)
 const MarcadorFoto = (props) => {
-  // O Google Maps desenha o marcador como uma imagem. Com tracksViewChanges a true
-  // volta a desenhá-lo a cada mudança (gasta bateria); por isso só fica ligado
-  // um bocadinho depois de a foto, a cor ou a legenda mudarem.
   const [redesenhar, setRedesenhar] = useState(true);
 
   useEffect(() => {
     setRedesenhar(true);
     const espera = setTimeout(() => setRedesenhar(false), 1000);
-    // Se o marcador sair do ecrã antes de passar 1 s, cancela-se a espera.
     return () => clearTimeout(espera);
   }, [props.foto, props.cor, props.legenda, props.apagado]);
 
@@ -75,7 +63,6 @@ const styles = StyleSheet.create({
   caixa: {
     alignItems: 'center',
   },
-  // Caixa branca com o "visto há ...", por cima da foto.
   legenda: {
     marginBottom: 2,
     paddingHorizontal: 6,
@@ -107,5 +94,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
 });
+
+
 
 export default MarcadorFoto;
