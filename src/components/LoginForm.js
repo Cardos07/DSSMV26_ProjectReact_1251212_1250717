@@ -76,10 +76,17 @@ const LoginForm = () => {
   // Devolve o que aparece no ecrã. O React chama esta função e desenha o que ela devolve.
   return (
     <View>
-      {/* Título e texto do cartão, como no activity_login.xml do Android. */}
+
+
+
+      {/* ===== Título e texto do cartão, como no activity_login.xml do Android ===== */}
       <Text style={styles.titulo}>Bem-vindo de volta.</Text>
       <Text style={styles.intro}>Entra com a tua conta de estudante.</Text>
+      {/* ===== Fim do título ===== */}
 
+
+
+      {/* ===== Caixa do número de estudante ===== */}
       <Text style={styles.rotulo}>Número de estudante</Text>
       {/* Caixa para o número de aluno.
           onChangeText: chama o setNumero sempre que o texto muda.
@@ -94,7 +101,11 @@ const LoginForm = () => {
         editable={!loading}
         onChangeText={setNumero}
       />
+      {/* ===== Fim da caixa do número ===== */}
 
+
+
+      {/* ===== Caixa da password ===== */}
       <Text style={styles.rotulo}>Password</Text>
       {/* secureTextEntry: mostra bolas em vez das letras.
           onChangeText: opção da caixa que recebe uma função e a chama sempre que o texto muda.
@@ -109,8 +120,12 @@ const LoginForm = () => {
         editable={!loading}
         onChangeText={setPassword}
       />
+      {/* ===== Fim da caixa da password ===== */}
 
-      {/* Botão Entrar vermelho. O <Button> do React Native não deixa mudar a cor nem os cantos,
+
+
+      {/* ===== Botão "Entrar" ===== */}
+      {/* O <Button> do React Native não deixa mudar a cor nem os cantos,
           por isso usa-se um TouchableOpacity (área que se pode tocar) com um Text lá dentro.
           onPress={entrar}: o botão chama a função entrar quando alguém lhe toca.
           disabled={loading}: enquanto está a carregar, o botão não responde.
@@ -118,13 +133,29 @@ const LoginForm = () => {
       <TouchableOpacity style={styles.botao} onPress={entrar} disabled={loading}>
         {loading ? <Text style={styles.textoBotao}>A entrar...</Text> : <Text style={styles.textoBotao}>Entrar</Text>}
       </TouchableOpacity>
+      {/* ===== Fim do botão "Entrar" ===== */}
 
-      {/* Fluxo 6: o ecrã mostra a mensagem que o reducer guardou no estado.
-          Se houver erro, mostra a mensagem numa caixa rosa (bg_campus_error.xml do Android). */}
+
+
+      {/* ===== Mensagem de erro (caixa rosa, bg_campus_error.xml do Android) ===== */}
+      {/* Fluxo 6: o ecrã mostra a mensagem que o reducer guardou no estado. */}
       {error !== null && <Text style={styles.erro}>{error}</Text>}
+      {/* ===== Fim da mensagem de erro ===== */}
+
+
+
     </View>
   );
 };
+
+
+
+
+
+
+
+
+
 
 const styles = StyleSheet.create({
   titulo: {

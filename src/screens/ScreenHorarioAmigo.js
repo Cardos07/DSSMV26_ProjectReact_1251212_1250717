@@ -46,20 +46,60 @@ const ScreenHorarioAmigo = () => {
 
   return (
     <View style={styles.ecra}>
+
+
+
+      {/* ===== Cabeçalho: seta para voltar e botão do menu ===== */}
       <View style={styles.cabecalho}>
+
+
+
+        {/* ===== Botão voltar (seta) ===== */}
         <TouchableOpacity style={styles.botaoVoltar} onPress={voltar}>
           <Text style={styles.seta}>←</Text>
         </TouchableOpacity>
+        {/* ===== Fim do botão voltar ===== */}
+
+
+
+        {/* ===== Botão do menu ===== */}
         <MenuConta />
+        {/* ===== Fim do botão do menu ===== */}
+
+
+
       </View>
+      {/* ===== Fim do cabeçalho ===== */}
+
+
+
+      {/* ===== Título: "AULAS DE HOJE" e nome do amigo ===== */}
       <Text style={styles.rotulo}>AULAS DE HOJE</Text>
       <Text style={styles.titulo}>{amigo !== null ? amigo.nome : ''}</Text>
+      {/* ===== Fim do título ===== */}
+
+
+
+      {/* ===== Cartão com as aulas de hoje do amigo ===== */}
       <ScrollView style={styles.scroll}>
         <View style={styles.cartao}>{conteudo()}</View>
       </ScrollView>
+      {/* ===== Fim do cartão com as aulas ===== */}
+
+
+
     </View>
   );
 };
+
+
+
+
+
+
+
+
+
 
 const styles = StyleSheet.create({
   ecra: {

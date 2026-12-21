@@ -25,7 +25,14 @@ const AppProvider = (props) => {
         //entrega o dispatch para os ecras saberem mandar mudancas
       }}>
 
+
+
+      {/* ===== Componentes que ficam dentro da store (props.children): aqui o Ecras ===== */}
       {props.children}
+      {/* ===== Fim dos componentes de dentro ===== */}
+
+
+
     </Provider>
     //o props children é quem ta dentro dele
   );//O {props.children} são os componentes que ficam dentro da store, aqui o Ecras.

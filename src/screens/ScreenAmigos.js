@@ -159,26 +159,34 @@ const ScreenAmigos = () => {
   return (
     <View style={styles.ecra}>
 
-      {/* Botão do menu */}
+
+
+      {/* ===== Botão do menu ===== */}
       <View style={styles.cabecalho}>
         <MenuConta />
       </View>
+      {/* ===== Fim do botão do menu ===== */}
 
 
 
+      {/* ===== Zona que desliza (ScrollView): título, cartão "Adicionar amigo" e cartões dos amigos ===== */}
       <ScrollView contentContainerStyle={styles.conteudo}>
 
-        {/* Título */}
+
+
+        {/* ===== Título ===== */}
         <Text style={styles.titulo}>Os teus amigos</Text>
+        {/* ===== Fim do título ===== */}
 
 
 
-        {/* Cartão "Adicionar amigo" */}
+        {/* ===== Cartão "Adicionar amigo" ===== */}
         <View style={styles.cartao}>
           <Text style={styles.subtitulo}>Adicionar amigo</Text>
 
 
-          {/* Caixa do número */}
+
+          {/* ===== Caixa do número ===== */}
           <TextInput
             style={styles.caixa}
             placeholder="Número de estudante do amigo"
@@ -189,31 +197,54 @@ const ScreenAmigos = () => {
             onChangeText={setNumero}
             editable={!alterando}
           />
+          {/* ===== Fim da caixa do número ===== */}
 
 
-          {/* Botão "Adicionar" */}
+
+          {/* ===== Botão "Adicionar" ===== */}
           <TouchableOpacity style={styles.botao} onPress={adicionar} disabled={alterando}>
             <Text style={styles.textoBotao}>{textoBotao}</Text>
           </TouchableOpacity>
+          {/* ===== Fim do botão "Adicionar" ===== */}
 
 
-          {/* Aviso de erro */}
+
+          {/* ===== Aviso de erro ===== */}
           {aviso !== null && <Text style={styles.erro}>{aviso}</Text>}
+          {/* ===== Fim do aviso de erro ===== */}
 
 
-          {/* Mensagem de sucesso */}
+
+          {/* ===== Mensagem de sucesso ===== */}
           {mensagem !== null && <Text style={styles.sucesso}>{mensagem}</Text>}
+          {/* ===== Fim da mensagem de sucesso ===== */}
+
+
+
         </View>
+        {/* ===== Fim do cartão "Adicionar amigo" ===== */}
 
 
 
-        {/* Cartões dos amigos: a lista() devolve um AmigoItem por amigo */}
+        {/* ===== Cartões dos amigos: a lista() devolve um AmigoItem por amigo ===== */}
         <View style={styles.lista}>{lista()}</View>
+        {/* ===== Fim dos cartões dos amigos ===== */}
+
+
 
       </ScrollView>
+      {/* ===== Fim da zona que desliza ===== */}
+
+
+
     </View>
   );
 };
+
+
+
+
+
 
 
 

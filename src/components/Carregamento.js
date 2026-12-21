@@ -7,10 +7,27 @@ const Carregamento = () => {
   console.log('Carregamento: render');
   return (
     <View style={styles.caixa}>
+
+
+
+      {/* ===== Texto "A carregar..." ===== */}
       <Text style={styles.texto}>A carregar...</Text>
+      {/* ===== Fim do texto ===== */}
+
+
+
     </View>
   );
 };
+
+
+
+
+
+
+
+
+
 
 const styles = StyleSheet.create({
   caixa: {

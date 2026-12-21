@@ -184,7 +184,10 @@ const ScreenMapa = () => {
 
   return (
     <View style={styles.ecra}>
-      {/* Cabeçalho igual ao do Início. */}
+
+
+
+      {/* ===== Cabeçalho igual ao do Início: "MAPA ISEP" e botão do menu ===== */}
       <View style={styles.cabecalho}>
         <View style={styles.marca}>
           <Text style={styles.iconeMarca}>📍</Text>
@@ -192,8 +195,16 @@ const ScreenMapa = () => {
         </View>
         <MenuConta />
       </View>
+      {/* ===== Fim do cabeçalho ===== */}
 
+
+
+      {/* ===== Zona do mapa: o mapa e os avisos por cima dele ===== */}
       <View style={styles.zonaMapa}>
+
+
+
+        {/* ===== Mapa (MapView) ===== */}
         <MapView
           ref={mapa}
           provider={PROVIDER_GOOGLE}
@@ -205,7 +216,10 @@ const ScreenMapa = () => {
           zoomControlEnabled={true}
           toolbarEnabled={false}
           onMapReady={mapaPronto}>
-          {/* Máscara branca: tapa tudo à volta e deixa um "buraco" com a forma do campus. */}
+
+
+
+          {/* ===== Máscara branca: tapa tudo à volta e deixa um "buraco" com a forma do campus ===== */}
           <Polygon
             coordinates={LIMITE_EXTERIOR}
             holes={[CONTORNO_ISEP]}
@@ -213,7 +227,11 @@ const ScreenMapa = () => {
             strokeWidth={0}
             tappable={false}
           />
+          {/* ===== Fim da máscara branca ===== */}
 
+
+
+          {/* ===== Marcador azul da biblioteca ===== */}
           {biblioteca && (
             <Marker
               coordinate={{ latitude: biblioteca.latitude, longitude: biblioteca.longitude }}
@@ -221,10 +239,18 @@ const ScreenMapa = () => {
               pinColor={AZUL_BIBLIOTECA}
             />
           )}
+          {/* ===== Fim do marcador da biblioteca ===== */}
 
+
+
+          {/* ===== Marcador vermelho da sala da aula atual ou da próxima ===== */}
           {marcadorSala()}
+          {/* ===== Fim do marcador da sala ===== */}
 
-          {/* Amigos: vermelho se a posição é recente; cinzento com "visto há" se tem mais de 5 min. */}
+
+
+          {/* ===== Marcadores dos amigos ===== */}
+          {/* Vermelho se a posição é recente; cinzento com "visto há" se tem mais de 5 min. */}
           {state.amigosMapa.data.map((item) => {
             const legenda = legendaVistoHa(item.posicao.atualizadoEm, agora);
             let foto = null;
@@ -244,8 +270,11 @@ const ScreenMapa = () => {
               />
             );
           })}
+          {/* ===== Fim dos marcadores dos amigos ===== */}
 
-          {/* O próprio aluno, com contorno azul. */}
+
+
+          {/* ===== Marcador do próprio aluno, com contorno azul ===== */}
           {minhaPosicao && (
             <MarcadorFoto
               coordenadas={minhaPosicao}
@@ -257,21 +286,49 @@ const ScreenMapa = () => {
               apagado={false}
             />
           )}
-        </MapView>
+          {/* ===== Fim do marcador do próprio aluno ===== */}
 
-        {/* Avisos por cima do mapa, em baixo (um por cima do outro, se houver os dois). */}
+
+
+        </MapView>
+        {/* ===== Fim do mapa ===== */}
+
+
+
+        {/* ===== Avisos por cima do mapa, em baixo (um por cima do outro, se houver os dois) ===== */}
         <View style={styles.avisos} pointerEvents="none">
           {state.locais.error !== null && <Text style={styles.aviso}>{state.locais.error}</Text>}
           {state.biblioteca.permissao === false && (
             <Text style={styles.aviso}>Sem a localização precisa, a tua posição não aparece no mapa.</Text>
           )}
         </View>
-      </View>
+        {/* ===== Fim dos avisos ===== */}
 
+
+
+      </View>
+      {/* ===== Fim da zona do mapa ===== */}
+
+
+
+      {/* ===== Barra de baixo com Início e Mapa ===== */}
       <BarraNavegacao />
+      {/* ===== Fim da barra de baixo ===== */}
+
+
+
     </View>
   );
 };
+
+
+
+
+
+
+
+
+
 
 const styles = StyleSheet.create({
   ecra: {

@@ -63,8 +63,11 @@ const ScreenInicio = () => {
   // Disposição igual à do activity_menu_principal.xml da app Android.
   return (
     <View style={styles.ecra}>
-      {/* Cabeçalho: ícone e "MAPA ISEP" à esquerda, botão do menu à direita.
-          Fica FORA do ScrollView para estar sempre visível e para o menu abrir por cima do resto. */}
+
+
+
+      {/* ===== Cabeçalho: ícone e "MAPA ISEP" à esquerda, botão do menu à direita ===== */}
+      {/* Fica FORA do ScrollView para estar sempre visível e para o menu abrir por cima do resto. */}
       <View style={styles.cabecalho}>
         <View style={styles.marca}>
           <Text style={styles.iconeMarca}>📍</Text>
@@ -73,15 +76,26 @@ const ScreenInicio = () => {
         <MenuConta />
         {/* o screen inicio apresenta o screen Menu */}
       </View>
+      {/* ===== Fim do cabeçalho ===== */}
 
+
+
+      {/* ===== Zona que desliza (ScrollView): textos, caixa cinzenta, agenda e biblioteca ===== */}
       {/* ScrollView: deixa deslizar o ecrã para baixo quando o conteúdo não cabe todo. */}
       {/* flex: 1 -> o ScrollView ocupa o espaço que sobra, empurrando a barra para o fundo. */}
       <ScrollView style={styles.scroll} contentContainerStyle={styles.conteudo}>
+
+
+
+        {/* ===== Textos de boas-vindas ===== */}
         <Text style={styles.sobreTitulo}>O TEU ESPAÇO</Text>
         <Text style={styles.titulo}>O teu dia no ISEP.</Text>
         <Text style={styles.texto}>Aulas, salas e caminhos. Tudo começa aqui.</Text>
+        {/* ===== Fim dos textos de boas-vindas ===== */}
 
-        {/* Caixa cinzenta grande (o "hero" do Android, bg_campus_hero.xml). */}
+
+
+        {/* ===== Caixa cinzenta "Explora o campus" (o "hero" do Android, bg_campus_hero.xml) ===== */}
         <View style={styles.caixaCinzenta}>
           <Text style={styles.sobreTituloBranco}>EXPLORA O CAMPUS</Text>
           <Text style={styles.tituloBranco}>Encontra o teu{'\n'}próximo destino.</Text>
@@ -95,24 +109,56 @@ const ScreenInicio = () => {
           />
           <Text style={styles.textoBranco}>Um espaço para te orientares no ISEP.</Text>
         </View>
+        {/* ===== Fim da caixa cinzenta ===== */}
 
+
+
+        {/* ===== Título "A tua agenda" ===== */}
         <Text style={styles.subtitulo}>A tua agenda</Text>
+        {/* ===== Fim do título "A tua agenda" ===== */}
 
-        {/* Cartão branco com as aulas de hoje (bg_campus_card.xml). */}
+
+
+        {/* ===== Cartão branco com as aulas de hoje (bg_campus_card.xml) ===== */}
         <View style={styles.cartao}>
           <Text style={styles.iconeCartao}>🕒</Text>
           <Text style={styles.tituloCartao}>As tuas aulas</Text>
           <Text style={styles.data}>{textoHoje}</Text>
           {conteudo()}
         </View>
-        <CartaoBiblioteca />
-      </ScrollView>
+        {/* ===== Fim do cartão das aulas ===== */}
 
-      {/* Barra de baixo com Início e Mapa (fica sempre no fundo do ecrã). */}
+
+
+        {/* ===== Cartão da biblioteca ===== */}
+        <CartaoBiblioteca />
+        {/* ===== Fim do cartão da biblioteca ===== */}
+
+
+
+      </ScrollView>
+      {/* ===== Fim da zona que desliza ===== */}
+
+
+
+      {/* ===== Barra de baixo com Início e Mapa (fica sempre no fundo do ecrã) ===== */}
       <BarraNavegacao />
+      {/* ===== Fim da barra de baixo ===== */}
+
+
+
     </View>
   );
 };
+
+
+
+
+
+
+
+
+
 
 const styles = StyleSheet.create({
   // paddingTop: a app ocupa o ecrã todo, até por baixo da barra de estado (horas, bateria).

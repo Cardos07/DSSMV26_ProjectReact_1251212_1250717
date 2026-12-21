@@ -10,7 +10,10 @@ const ScreenLogin = () => {
     // ScrollView: deixa deslizar o ecrã quando o teclado aparece e o conteúdo não cabe todo.
     // contentContainerStyle: estilo do que está DENTRO do ScrollView.
     <ScrollView style={styles.ecra} contentContainerStyle={styles.conteudo}>
-      {/* 1.º cartão: logótipo, nome da app, frase e mapa do campus. */}
+
+
+
+      {/* ===== 1.º cartão: logótipo, nome da app, frase e mapa do campus ===== */}
       <View style={styles.cartao}>
         <View style={styles.marca}>
           {/* require(...) vai buscar uma imagem que está dentro do projeto (pasta assets/images). */}
@@ -25,16 +28,36 @@ const ScreenLogin = () => {
           resizeMode="contain"
         />
       </View>
+      {/* ===== Fim do 1.º cartão ===== */}
 
-      {/* 2.º cartão: o formulário de login (caixas, botão e código). */}
+
+
+      {/* ===== 2.º cartão: o formulário de login (caixas, botão e código) ===== */}
       <View style={[styles.cartao, styles.cartaoLogin]}>
         <LoginForm />
       </View>
+      {/* ===== Fim do 2.º cartão ===== */}
 
+
+
+      {/* ===== Rodapé ===== */}
       <Text style={styles.rodape}>Instituto Superior de Engenharia do Porto</Text>
+      {/* ===== Fim do rodapé ===== */}
+
+
+
     </ScrollView>
   );
 };
+
+
+
+
+
+
+
+
+
 
 const styles = StyleSheet.create({
   ecra: {

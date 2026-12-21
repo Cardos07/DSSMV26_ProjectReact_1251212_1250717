@@ -31,41 +31,78 @@ const MenuConta = () => {
 
   return (
     <View>
+
+
+
+      {/* ===== Botão do menu (☰) ===== */}
       {/* Cada toque no botão troca o aberto: false -> true -> false ... */}
       <TouchableOpacity style={styles.botao} onPress={() => setAberto(!aberto)}>
         <Text style={styles.icone}>☰</Text>
-        {/* o botao Menu */}
       </TouchableOpacity>
+      {/* ===== Fim do botão do menu ===== */}
 
-      {/* Renderização condicional: o menu só aparece se aberto for true. */}
+
+
+      {/* ===== Lista de opções: só aparece se aberto for true ===== */}
       {aberto && (
         <View style={styles.menu}>
 
+
+
+          {/* ===== Opção Início ===== */}
           <TouchableOpacity style={styles.opcao} onPress={() => escolher(mudarEcra('inicio'))}>
             <Text style={styles.textoOpcao}>Início</Text>
           </TouchableOpacity>
+          {/* ===== Fim da opção Início ===== */}
 
+
+
+          {/* ===== Opção Perfil ===== */}
           {/* TouchableOpacity: área que se pode tocar.
               onPress={() => ...}: o que corre quando se toca.
               <Text>: o texto que aparece na opção. */}
           <TouchableOpacity style={styles.opcao} onPress={() => escolher(mudarEcra('perfil'))}>
             <Text style={styles.textoOpcao}>Perfil</Text>
           </TouchableOpacity>
+          {/* ===== Fim da opção Perfil ===== */}
 
+
+
+          {/* ===== Opção Amigos ===== */}
           <TouchableOpacity style={styles.opcao} onPress={() => escolher(mudarEcra('amigos'))}>
             <Text style={styles.textoOpcao}>Amigos</Text>
           </TouchableOpacity>
+          {/* ===== Fim da opção Amigos ===== */}
 
+
+
+          {/* ===== Opção "Terminar sessão" ===== */}
           {/* logout(): o reducer apaga a sessão e volta ao ecrã de login. */}
           <TouchableOpacity style={styles.opcao} onPress={() => escolher(logout())}>
             <Text style={styles.textoSair}>Terminar sessão</Text>
           </TouchableOpacity>
-          
+          {/* ===== Fim da opção "Terminar sessão" ===== */}
+
+
+
         </View>
       )}
+      {/* ===== Fim da lista de opções ===== */}
+
+
+
     </View>
   );
 };
+
+
+
+
+
+
+
+
+
 
 const styles = StyleSheet.create({
   // Quadrado branco de 48, como o botão do menu da app Android.

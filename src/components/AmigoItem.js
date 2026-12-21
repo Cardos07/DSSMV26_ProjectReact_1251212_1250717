@@ -25,18 +25,34 @@ const AmigoItem = (props) => {
   
   return (
     <View style={styles.cartao}>
-      <View style={styles.circulo}>{conteudoCirculo}</View>
 
+
+
+      {/* ===== Círculo com a foto do amigo ou a primeira letra do nome ===== */}
+      <View style={styles.circulo}>{conteudoCirculo}</View>
+      {/* ===== Fim do círculo ===== */}
+
+
+
+      {/* ===== Nome e número do amigo ===== */}
       {/* flex: 1 -> o nome e o número ocupam o espaço que sobra no meio. */}
       <View style={styles.info}>
         <Text style={styles.nome}>{amigo.nome}</Text>
         <Text style={styles.numero}>{amigo.numero}</Text>
       </View>
+      {/* ===== Fim do nome e número ===== */}
 
+
+
+      {/* ===== Botão "Horário" ===== */}
       <TouchableOpacity style={styles.botaoRemover} onPress={() => props.onVerHorario(amigo)}>
         <Text style={styles.textoHorario}>Horário</Text>
       </TouchableOpacity>
+      {/* ===== Fim do botão "Horário" ===== */}
 
+
+
+      {/* ===== Botão "Remover" ===== */}
       {/* () => props.onRemover(amigo): ao tocar, entrega ao ScreenAmigos o amigo deste cartão. */}
       <TouchableOpacity
         style={styles.botaoRemover}
@@ -44,9 +60,22 @@ const AmigoItem = (props) => {
         disabled={props.bloqueado}>
         <Text style={styles.textoRemover}>Remover</Text>
       </TouchableOpacity>
+      {/* ===== Fim do botão "Remover" ===== */}
+
+
+
     </View>
   );
 };
+
+
+
+
+
+
+
+
+
 
 const styles = StyleSheet.create({
   // Cartão branco com borda e cantos de 24 (bg_campus_card.xml); flexDirection 'row' -> tudo lado a lado.

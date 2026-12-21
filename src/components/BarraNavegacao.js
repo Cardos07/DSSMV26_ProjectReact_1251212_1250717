@@ -13,21 +13,42 @@ const BarraNavegacao = () => {
 
   return (
     <View style={styles.barra}>
+
+
+
+      {/* ===== Botão Início ===== */}
       {/* Cada botão manda a action mudarEcra ao reducer, que muda o ecraAtual. */}
       <TouchableOpacity style={styles.botao} onPress={() => dispatch(mudarEcra('inicio'))}>
         <Image style={styles.icone} source={require('../../assets/images/icone_inicio.png')} />
         <Text style={styles.texto}>Início</Text>
       </TouchableOpacity>
+      {/* ===== Fim do botão Início ===== */}
 
+
+
+      {/* ===== Botão Mapa ===== */}
       <TouchableOpacity
         style={[styles.botao, styles.segundoBotao]}
         onPress={() => dispatch(mudarEcra('mapa'))}>
         <Image style={styles.icone} source={require('../../assets/images/icone_mapa.png')} />
         <Text style={styles.texto}>Mapa</Text>
       </TouchableOpacity>
+      {/* ===== Fim do botão Mapa ===== */}
+
+
+
     </View>
   );
 };
+
+
+
+
+
+
+
+
+
 
 const styles = StyleSheet.create({
   // Faixa branca no fundo do ecrã, com sombra por cima (elevation 8, como no Android).

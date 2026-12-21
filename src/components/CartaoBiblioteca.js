@@ -57,17 +57,43 @@ const CartaoBiblioteca = () => {
 
   return (
     <View style={styles.cartao}>
+
+
+
+      {/* ===== Título "Biblioteca" ===== */}
       <Text style={styles.titulo}>Biblioteca</Text>
+      {/* ===== Fim do título ===== */}
+
+
+
+      {/* ===== Texto com a lotação ou o motivo de não haver lotação ===== */}
       <Text style={styles.texto}>{texto()}</Text>
-      {/* O botão só aparece quando falta a permissão. */}
+      {/* ===== Fim do texto ===== */}
+
+
+
+      {/* ===== Botão "Ativar localização": só aparece quando falta a permissão ===== */}
       {permissao === false && (
         <TouchableOpacity style={styles.botao} onPress={ativar}>
           <Text style={styles.textoBotao}>Ativar localização</Text>
         </TouchableOpacity>
       )}
+      {/* ===== Fim do botão "Ativar localização" ===== */}
+
+
+
     </View>
   );
 };
+
+
+
+
+
+
+
+
+
 
 const styles = StyleSheet.create({
   // Cartão branco com borda e cantos de 24 (bg_campus_card.xml), 16 abaixo do das aulas.

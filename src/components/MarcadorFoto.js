@@ -36,7 +36,16 @@ const MarcadorFoto = (props) => {
       tracksViewChanges={redesenhar}
       anchor={{ x: 0.5, y: 1 }}>
       <View style={styles.caixa}>
+
+
+
+        {/* ===== Legenda "visto há" por cima do círculo ===== */}
         {props.legenda !== null && <Text style={styles.legenda}>{props.legenda}</Text>}
+        {/* ===== Fim da legenda ===== */}
+
+
+
+        {/* ===== Círculo com a foto ou a primeira letra do nome ===== */}
         <View style={[styles.circulo, { borderColor: props.cor }, props.apagado && styles.apagado]}>
           {props.foto ? (
             <Image style={styles.foto} source={{ uri: 'data:image/jpeg;base64,' + props.foto }} />
@@ -44,10 +53,23 @@ const MarcadorFoto = (props) => {
             <Text style={[styles.inicial, { color: props.cor }]}>{inicial}</Text>
           )}
         </View>
+        {/* ===== Fim do círculo ===== */}
+
+
+
       </View>
     </Marker>
   );
 };
+
+
+
+
+
+
+
+
+
 
 const styles = StyleSheet.create({
   caixa: {
