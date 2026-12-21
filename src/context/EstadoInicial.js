@@ -20,6 +20,8 @@ const initialState = {
     error: null,
     data : null,
   },
+  // Turma do aluno (ecrã Perfil).
+  turma: null,
   // Lista de amigos (como as aulas) e mais três campos para adicionar/remover:
   // aviso -> erro do adicionar/remover (ex.: "Não existe um aluno com esse número.")
   // mensagem -> correu bem ("Amigo adicionado." ou "Amigo removido.")

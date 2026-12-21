@@ -9,6 +9,7 @@ export const FETCH_FOTO_STARTED = 'FETCH_FOTO_STARTED';
 export const FETCH_FOTO_SUCCESS = 'FETCH_FOTO_SUCCESS';
 export const FETCH_FOTO_FAILURE = 'FETCH_FOTO_FAILURE';
 export const FETCH_FOTO_AMIGO_SUCCESS = 'FETCH_FOTO_AMIGO_SUCCESS';
+export const FETCH_TURMA_SUCCESS = 'FETCH_TURMA_SUCCESS';
 
 
 export function fetchFoto(uid, idToken, dispatch){
@@ -29,6 +30,8 @@ export function fetchFoto(uid, idToken, dispatch){
         // Dados que chegam: JSON -> DTO -> objeto (Aluno).
         const aluno = alunoDTO2Aluno(json2AlunoDTO(resposta));
         console.log('fetchFoto: resposta: tem foto:' + (aluno.foto !== null));
+        // A turma vem na mesma resposta, por isso não é preciso outro pedido.
+        dispatch(fetchTurmaSuccess(aluno.turmaId));
         if (!aluno.foto) {
             dispatch(fetchFotoFailure('O aluno ainda não tem foto.'));
             return;
@@ -66,6 +69,12 @@ export function fetchFotoSuccess(foto){
             data : foto,
         }
     }
+}
+
+// Turma do aluno, para o ecrã Perfil.
+export function fetchTurmaSuccess(turma) {
+  console.log('Action: fetchTurmaSuccess: ' + turma);
+  return { type: FETCH_TURMA_SUCCESS, payload: { turma: turma } };
 }
 
 export function fetchFotoFailure(message){

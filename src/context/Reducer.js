@@ -2,7 +2,7 @@ import { LOGIN, LOGOUT, MUDAR_ECRA } from './Actions';
 import { LOGIN_STARTED, LOGIN_FAILURE } from './LoginActions';
 import { SESSAO_RENOVADA, SESSAO_EXPIRADA } from './SessaoActions';
 import { FETCH_AULAS_STARTED, FETCH_AULAS_SUCCESS, FETCH_AULAS_FAILURE } from './AulasActions';
-import { FETCH_FOTO_STARTED, FETCH_FOTO_SUCCESS, FETCH_FOTO_FAILURE, FETCH_FOTO_AMIGO_SUCCESS } from './FotoActions';
+import { FETCH_FOTO_STARTED, FETCH_FOTO_SUCCESS, FETCH_FOTO_FAILURE, FETCH_FOTO_AMIGO_SUCCESS, FETCH_TURMA_SUCCESS } from './FotoActions';
 import { FETCH_AMIGOS_STARTED, FETCH_AMIGOS_SUCCESS, FETCH_AMIGOS_FAILURE, ALTERAR_AMIGOS_STARTED, ALTERAR_AMIGOS_SUCCESS, ALTERAR_AMIGOS_FAILURE } from './AmigosActions';
 import { FETCH_LOCAIS_STARTED, FETCH_LOCAIS_SUCCESS, FETCH_LOCAIS_FAILURE, FETCH_AMIGOS_MAPA_SUCCESS } from './MapaActions';
 import { FETCH_LOTACAO_STARTED, FETCH_LOTACAO_SUCCESS, FETCH_LOTACAO_FAILURE, PERMISSAO_LOCALIZACAO } from './BibliotecaActions';
@@ -103,6 +103,12 @@ const reducer = (state, action) => {
         ...state,
         foto: {loading: false, error: action.payload.error , data: null},
       }
+
+    case FETCH_TURMA_SUCCESS:
+      return {
+        ...state,
+        turma: action.payload.turma,
+      };
 
     // Amigos: os três primeiros são iguais aos das aulas (ler a lista).
     case FETCH_AMIGOS_STARTED:
